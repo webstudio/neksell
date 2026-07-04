@@ -37,6 +37,7 @@ export default function HomeScreen() {
   
   const { data: categoriesData, isLoading: categoriesLoading } = useListCategories();
   const { data: productsData, isLoading: productsLoading } = useListProducts({ limit: 10 });
+  const { data: recentProductsData, isLoading: recentProductsLoading } = useListProducts({ limit: 10, sort: "newest" });
   const { data: branding } = useGetBranding();
 
   const logoUrl = branding?.logo_type === "image" && branding.logo_image_url
@@ -164,6 +165,66 @@ export default function HomeScreen() {
                     <Image 
                       source={resolveImageUrl(product.images?.[0]) || require("@/assets/images/icon.png")} 
                       style={StyleSheet.flatten([styles.featuredProductImage, { backgroundColor: colors.muted }])} 
+                      contentFit="cover"
+                    />
+                    <B2BBadge isB2b={product.is_b2b} moq={product.moq} />
+                  </View>
+                  <View style={styles.featuredProductInfo}>
+                    <Text style={[styles.featuredProductName, { color: colors.foreground }]} numberOfLines={2}>
+                      {product.name}
+                    </Text>
+                    <View style={styles.featuredProductBottom}>
+                      <Text style={[styles.featuredProductPrice, { color: colors.foreground }]}>
+                        ${product.price.toFixed(2)}
+                      </Text>
+                      <View style={[styles.addButton, { backgroundColor: colors.primary }]}>
+                        <Feather name="plus" size={16} color={colors.primaryForeground} />
+                      </View>
+                    </View>
+                  </View>
+                </Pressable>
+              </Link>
+            ))}
+          </ScrollView>
+        )}
+      </View>
+
+      <View style={styles.section}>
+        <View style={styles.sectionHeader}>
+          <Text style={[styles.sectionTitle, { color: colors.foreground }]}>Recent Products</Text>
+          <Link href="/(tabs)/search" asChild>
+             <Pressable style={StyleSheet.flatten([styles.seeAllButton])}>
+               <Text style={[styles.seeAllText, { color: colors.mutedForeground }]}>View All</Text>
+             </Pressable>
+          </Link>
+        </View>
+
+        {recentProductsLoading ? (
+          <View style={styles.loadingContainer}>
+            <ActivityIndicator color={colors.primary} />
+          </View>
+        ) : (
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.featuredScroll}
+            decelerationRate="fast"
+            snapToInterval={296} // 280 width + 16 margin
+          >
+            {recentProductsData?.products.map((product, i) => (
+              <Link key={product.id} href={`/product/${product.id}`} asChild>
+                <Pressable style={StyleSheet.flatten([
+                  styles.featuredProductCard,
+                  {
+                    backgroundColor: colors.card,
+                    borderColor: colors.border,
+                    marginLeft: i === 0 ? 0 : 16
+                  }
+                ])}>
+                  <View style={styles.featuredImageWrap}>
+                    <Image
+                      source={resolveImageUrl(product.images?.[0]) || require("@/assets/images/icon.png")}
+                      style={StyleSheet.flatten([styles.featuredProductImage, { backgroundColor: colors.muted }])}
                       contentFit="cover"
                     />
                     <B2BBadge isB2b={product.is_b2b} moq={product.moq} />
