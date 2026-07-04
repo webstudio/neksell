@@ -204,27 +204,20 @@ export default function HomeScreen() {
             <ActivityIndicator color={colors.primary} />
           </View>
         ) : (
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={styles.featuredScroll}
-            decelerationRate="fast"
-            snapToInterval={296} // 280 width + 16 margin
-          >
-            {recentProductsData?.products.map((product, i) => (
+          <View style={styles.recentGrid}>
+            {recentProductsData?.products.map((product) => (
               <Link key={product.id} href={`/product/${product.id}`} asChild>
                 <Pressable style={StyleSheet.flatten([
-                  styles.featuredProductCard,
+                  styles.recentProductCard,
                   {
                     backgroundColor: colors.card,
                     borderColor: colors.border,
-                    marginLeft: i === 0 ? 0 : 16
                   }
                 ])}>
                   <View style={styles.featuredImageWrap}>
                     <Image
                       source={resolveImageUrl(product.images?.[0]) || require("@/assets/images/icon.png")}
-                      style={StyleSheet.flatten([styles.featuredProductImage, { backgroundColor: colors.muted }])}
+                      style={StyleSheet.flatten([styles.recentProductImage, { backgroundColor: colors.muted }])}
                       contentFit="cover"
                     />
                     <B2BBadge isB2b={product.is_b2b} moq={product.moq} />
@@ -245,7 +238,7 @@ export default function HomeScreen() {
                 </Pressable>
               </Link>
             ))}
-          </ScrollView>
+          </View>
         )}
       </View>
     </ScrollView>
@@ -408,6 +401,28 @@ const styles = StyleSheet.create({
   },
   featuredScroll: {
     paddingHorizontal: 20,
+  },
+  recentGrid: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    justifyContent: "space-between",
+    paddingHorizontal: 20,
+  },
+  recentProductCard: {
+    width: "48%",
+    borderWidth: 1,
+    borderRadius: 20,
+    overflow: "hidden",
+    marginBottom: 16,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.05,
+    shadowRadius: 12,
+    elevation: 2,
+  },
+  recentProductImage: {
+    width: "100%",
+    height: 160,
   },
   featuredProductCard: {
     width: 280,
