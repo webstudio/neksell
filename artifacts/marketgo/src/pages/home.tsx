@@ -827,9 +827,9 @@ export default function Home() {
       {/* ── Categories ── */}
       {topCategories.length > 0 && (
         <section className="container mx-auto px-4 py-10">
-          <div className="text-center mb-6 relative">
-            <h2 className="text-2xl font-bold text-gray-800">{t("shop_by_cat")}</h2>
-            <Link href="/products" className="absolute right-0 top-1/2 -translate-y-1/2 text-sm text-orange-500 hover:underline font-medium flex items-center gap-1">
+          <div className="flex items-center justify-between gap-3 mb-6">
+            <h2 className="text-xl sm:text-2xl font-bold text-gray-800">{t("shop_by_cat")}</h2>
+            <Link href="/products" className="shrink-0 text-sm text-orange-500 hover:underline font-medium flex items-center gap-1">
               {t("view_all")} <ArrowRight className="w-3.5 h-3.5" />
             </Link>
           </div>
@@ -839,10 +839,12 @@ export default function Home() {
 
       {/* ── Featured Products Carousel ── */}
       <section className="container mx-auto px-4 pb-12 pt-10">
-        <div className="text-center mb-6 relative">
-          <h2 className="text-2xl font-bold text-gray-800">{t("featured_prod")}</h2>
-          <p className="text-sm text-gray-400 mt-1">Hand-picked products from our top sellers</p>
-          <Link href="/products?featured=true" className="absolute right-0 top-1/2 -translate-y-1/2 text-sm text-orange-500 hover:underline font-medium flex items-center gap-1 shrink-0">
+        <div className="flex items-start justify-between gap-3 mb-6">
+          <div className="min-w-0">
+            <h2 className="text-xl sm:text-2xl font-bold text-gray-800">{t("featured_prod")}</h2>
+            <p className="text-sm text-gray-400 mt-1">Hand-picked products from our top sellers</p>
+          </div>
+          <Link href="/products?featured=true" className="shrink-0 mt-1 text-sm text-orange-500 hover:underline font-medium flex items-center gap-1">
             {t("view_all")} <ArrowRight className="w-3.5 h-3.5" />
           </Link>
         </div>
@@ -855,10 +857,12 @@ export default function Home() {
 
       {/* ── Recent Products ── */}
       <section className="container mx-auto px-4 pb-12 pt-2">
-        <div className="text-center mb-6 relative">
-          <h2 className="text-2xl font-bold text-gray-800">Recent Products</h2>
-          <p className="text-sm text-gray-400 mt-1">The latest additions to our marketplace</p>
-          <Link href="/products?sort=newest" className="absolute right-0 top-1/2 -translate-y-1/2 text-sm text-orange-500 hover:underline font-medium flex items-center gap-1 shrink-0">
+        <div className="flex items-start justify-between gap-3 mb-6">
+          <div className="min-w-0">
+            <h2 className="text-xl sm:text-2xl font-bold text-gray-800">Recent Products</h2>
+            <p className="text-sm text-gray-400 mt-1">The latest additions to our marketplace</p>
+          </div>
+          <Link href="/products?sort=newest" className="shrink-0 mt-1 text-sm text-orange-500 hover:underline font-medium flex items-center gap-1">
             View all <ArrowRight className="w-3.5 h-3.5" />
           </Link>
         </div>
@@ -893,14 +897,16 @@ export default function Home() {
       {b2bEnabled && b2bVendors.length > 0 && (
         <section className="bg-gradient-to-b from-blue-50/60 to-white py-10">
           <div className="container mx-auto px-4">
-            <div className="text-center mb-8 relative">
-              <h2 className="text-2xl font-bold text-gray-800 flex items-center justify-center gap-2">
-                <Building2 className="w-6 h-6 text-blue-500" /> B2B Bulk Vendors
-              </h2>
-              <p className="text-sm text-gray-400 mt-1">Verified wholesale suppliers offering bulk pricing</p>
+            <div className="flex items-start justify-between gap-3 mb-8">
+              <div className="min-w-0">
+                <h2 className="text-xl sm:text-2xl font-bold text-gray-800 flex items-center gap-2">
+                  <Building2 className="w-6 h-6 text-blue-500 shrink-0" /> B2B Bulk Vendors
+                </h2>
+                <p className="text-sm text-gray-400 mt-1">Verified wholesale suppliers offering bulk pricing</p>
+              </div>
               <Link
                 href="/b2b-vendors"
-                className="absolute right-0 top-1/2 -translate-y-1/2 text-sm text-orange-500 hover:underline font-medium flex items-center gap-1 shrink-0"
+                className="shrink-0 mt-1 text-sm text-orange-500 hover:underline font-medium flex items-center gap-1"
               >
                 {t("view_all")} <ArrowRight className="w-3.5 h-3.5" />
               </Link>
@@ -915,14 +921,16 @@ export default function Home() {
       {b2bEnabled && (b2bProductsLoading || b2bProducts.length > 0) && (
         <section className="bg-gradient-to-b from-blue-50/40 to-white py-10">
           <div className="container mx-auto px-4">
-            <div className="text-center mb-6 relative">
-              <h2 className="text-2xl font-bold text-gray-800 flex items-center justify-center gap-2">
-                <Package className="w-6 h-6 text-blue-500" /> B2B Bulk Products
-              </h2>
-              <p className="text-sm text-gray-400 mt-1">Wholesale products with bulk pricing and minimum order quantities</p>
+            <div className="flex items-start justify-between gap-3 mb-6">
+              <div className="min-w-0">
+                <h2 className="text-xl sm:text-2xl font-bold text-gray-800 flex items-center gap-2">
+                  <Package className="w-6 h-6 text-blue-500 shrink-0" /> B2B Bulk Products
+                </h2>
+                <p className="text-sm text-gray-400 mt-1">Wholesale products with bulk pricing and minimum order quantities</p>
+              </div>
               <Link
                 href="/products?is_b2b=true"
-                className="absolute right-0 top-1/2 -translate-y-1/2 text-sm text-orange-500 hover:underline font-medium flex items-center gap-1 shrink-0"
+                className="shrink-0 mt-1 text-sm text-orange-500 hover:underline font-medium flex items-center gap-1"
               >
                 {t("view_all")} <ArrowRight className="w-3.5 h-3.5" />
               </Link>
@@ -940,12 +948,14 @@ export default function Home() {
       {/* ── Top Best Sellers ── */}
       <section className="bg-gradient-to-b from-orange-50/60 to-white py-10">
         <div className="container mx-auto px-4">
-          <div className="text-center mb-8 relative">
-            <h2 className="text-2xl font-bold text-gray-800">{t("top_sellers")}</h2>
-            <p className="text-sm text-gray-400 mt-1">{t("top_sellers_sub")}</p>
+          <div className="flex items-start justify-between gap-3 mb-8">
+            <div className="min-w-0">
+              <h2 className="text-xl sm:text-2xl font-bold text-gray-800">{t("top_sellers")}</h2>
+              <p className="text-sm text-gray-400 mt-1">{t("top_sellers_sub")}</p>
+            </div>
             <Link
               href="/sellers"
-              className="absolute right-0 top-1/2 -translate-y-1/2 text-sm text-orange-500 hover:underline font-medium flex items-center gap-1"
+              className="shrink-0 mt-1 text-sm text-orange-500 hover:underline font-medium flex items-center gap-1"
             >
               {t("view_all")} <ArrowRight className="w-3.5 h-3.5" />
             </Link>
@@ -958,12 +968,14 @@ export default function Home() {
       {/* ── Latest Blog Posts ── */}
       {(blogLoading || (blogData?.posts?.length ?? 0) > 0) && (
         <section className="container mx-auto px-4 py-10">
-          <div className="text-center mb-8 relative">
-            <h2 className="text-2xl font-bold text-gray-800">From Our Blog</h2>
-            <p className="text-sm text-gray-400 mt-1">Tips, trends, and stories from the NekSell community</p>
+          <div className="flex items-start justify-between gap-3 mb-8">
+            <div className="min-w-0">
+              <h2 className="text-xl sm:text-2xl font-bold text-gray-800">From Our Blog</h2>
+              <p className="text-sm text-gray-400 mt-1">Tips, trends, and stories from the NekSell community</p>
+            </div>
             <Link
               href="/blog"
-              className="absolute right-0 top-1/2 -translate-y-1/2 text-sm text-orange-500 hover:underline font-medium flex items-center gap-1"
+              className="shrink-0 mt-1 text-sm text-orange-500 hover:underline font-medium flex items-center gap-1"
             >
               View all <ArrowRight className="w-3.5 h-3.5" />
             </Link>
