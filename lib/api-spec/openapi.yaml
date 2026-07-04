@@ -1,22 +1,35 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: MarketGo marketplace API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
-    description: Health operations
+  - name: auth
+  - name: users
+  - name: products
+  - name: categories
+  - name: sellers
+  - name: orders
+  - name: cart
+  - name: wishlist
+  - name: reviews
+  - name: dashboard
+  - name: ads
+  - name: affiliates
+  - name: wallets
+  - name: support
+  - name: admin
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,13 +37,2629 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  # ── Auth ────────────────────────────────────────────────────────────────────
+  /auth/login:
+    post:
+      operationId: login
+      tags: [auth]
+      summary: Login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginInput"
+      responses:
+        "200":
+          description: Logged in
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+
+  /auth/register:
+    post:
+      operationId: register
+      tags: [auth]
+      summary: Register
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterInput"
+      responses:
+        "201":
+          description: Registered
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+
+  /auth/me:
+    get:
+      operationId: getMe
+      tags: [auth]
+      summary: Get current user
+      responses:
+        "200":
+          description: Current user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+
+  /auth/logout:
+    post:
+      operationId: logout
+      tags: [auth]
+      summary: Logout
+      responses:
+        "200":
+          description: Logged out
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  /auth/verify-phone:
+    post:
+      operationId: verifyPhone
+      tags: [auth]
+      summary: Verify phone number with OTP code
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/VerifyPhoneInput"
+      responses:
+        "200":
+          description: Phone verified
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  /auth/resend-otp:
+    post:
+      operationId: resendOtp
+      tags: [auth]
+      summary: Resend a verification code (email or phone, via SMS or WhatsApp)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ResendOtpInput"
+      responses:
+        "200":
+          description: Code sent
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OtpSentResponse"
+
+  /auth/phone:
+    put:
+      operationId: updatePhone
+      tags: [auth]
+      summary: Update phone number and send a verification code
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdatePhoneInput"
+      responses:
+        "200":
+          description: Phone updated, verification code sent
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OtpSentResponse"
+
+  # ── Products ────────────────────────────────────────────────────────────────
+  /products:
+    get:
+      operationId: listProducts
+      tags: [products]
+      summary: List products
+      parameters:
+        - name: page
+          in: query
+          schema: { type: integer, default: 1 }
+        - name: limit
+          in: query
+          schema: { type: integer, default: 20 }
+        - name: category_id
+          in: query
+          schema: { type: integer }
+        - name: seller_id
+          in: query
+          schema: { type: integer }
+        - name: search
+          in: query
+          schema: { type: string }
+        - name: min_price
+          in: query
+          schema: { type: number }
+        - name: max_price
+          in: query
+          schema: { type: number }
+        - name: sort
+          in: query
+          schema: { type: string, enum: [newest, price_asc, price_desc, popular] }
+        - name: is_b2b
+          in: query
+          schema: { type: boolean }
+      responses:
+        "200":
+          description: Products list
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProductListResponse"
+
+    post:
+      operationId: createProduct
+      tags: [products]
+      summary: Create product
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProductInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Product"
+
+  /products/{id}:
+    get:
+      operationId: getProduct
+      tags: [products]
+      summary: Get product
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Product
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProductDetail"
+
+    patch:
+      operationId: updateProduct
+      tags: [products]
+      summary: Update product
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProductUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Product"
+
+    delete:
+      operationId: deleteProduct
+      tags: [products]
+      summary: Delete product
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  /products/featured:
+    get:
+      operationId: listFeaturedProducts
+      tags: [products]
+      summary: List featured products
+      responses:
+        "200":
+          description: Featured products
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Product"
+
+  /products/{id}/variants:
+    get:
+      operationId: listProductVariants
+      tags: [products]
+      summary: List variants for a product
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Product variants
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ProductVariant"
+    put:
+      operationId: replaceProductVariants
+      tags: [products]
+      summary: Replace all variants for a product
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProductVariantsInput"
+      responses:
+        "200":
+          description: Updated variants
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ProductVariant"
+
+  # ── Site settings (public) ────────────────────────────────────────────────
+  /settings/branding:
+    get:
+      operationId: getBranding
+      tags: [settings]
+      summary: Get public site branding (logo + site name)
+      responses:
+        "200":
+          description: Branding settings
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Branding"
+
+  # ── Categories ────────────────────────────────────────────────────────────
+  /categories:
+    get:
+      operationId: listCategories
+      tags: [categories]
+      summary: List categories
+      responses:
+        "200":
+          description: Categories
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Category"
+
+    post:
+      operationId: createCategory
+      tags: [categories]
+      summary: Create category
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CategoryInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Category"
+
+  /categories/{id}:
+    patch:
+      operationId: updateCategory
+      tags: [categories]
+      summary: Update category
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CategoryInput"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Category"
+
+    delete:
+      operationId: deleteCategory
+      tags: [categories]
+      summary: Delete category
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  # ── Sellers ────────────────────────────────────────────────────────────────
+  /sellers:
+    get:
+      operationId: listSellers
+      tags: [sellers]
+      summary: List sellers
+      parameters:
+        - name: page
+          in: query
+          schema: { type: integer, default: 1 }
+        - name: limit
+          in: query
+          schema: { type: integer, default: 20 }
+        - name: featured
+          in: query
+          schema: { type: boolean }
+      responses:
+        "200":
+          description: Sellers
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SellerListResponse"
+
+  /sellers/{id}:
+    get:
+      operationId: getSeller
+      tags: [sellers]
+      summary: Get seller
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Seller
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Seller"
+
+    patch:
+      operationId: updateSeller
+      tags: [sellers]
+      summary: Update seller
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SellerUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Seller"
+
+  /sellers/me:
+    get:
+      operationId: getMySellerProfile
+      tags: [sellers]
+      summary: Get my seller profile
+      responses:
+        "200":
+          description: My seller profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Seller"
+
+  /sellers/me/verification:
+    get:
+      operationId: getMySellerVerification
+      tags: [sellers]
+      summary: Get my seller verification status
+      responses:
+        "200":
+          description: Verification status
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SellerVerificationStatus"
+
+  /sellers/me/documents:
+    post:
+      operationId: uploadSellerDocuments
+      tags: [sellers]
+      summary: Upload company documents for manual review
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/SellerDocumentsUploadInput"
+      responses:
+        "200":
+          description: Documents submitted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SellerDocumentsUploadResponse"
+
+  # ── B2B ───────────────────────────────────────────────────────────────────
+  /b2b/module-status:
+    get:
+      operationId: getB2bModuleStatus
+      tags: [b2b]
+      summary: Get whether the B2B module is enabled
+      responses:
+        "200":
+          description: Module status
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/B2bModuleStatus"
+
+  /b2b/vendors:
+    get:
+      operationId: listB2bVendors
+      tags: [b2b]
+      summary: List verified, active B2B vendors (public)
+      parameters:
+        - name: limit
+          in: query
+          schema: { type: integer, default: 12 }
+      responses:
+        "200":
+          description: B2B vendors
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/B2bVendorListResponse"
+
+  /b2b/vendors/{id}:
+    get:
+      operationId: getB2bVendor
+      tags: [b2b]
+      summary: Get a B2B vendor's public profile and products
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Vendor detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/B2bVendorDetail"
+
+  /b2b/vendors/by-seller/{sellerId}:
+    get:
+      operationId: getB2bStatusBySeller
+      tags: [b2b]
+      summary: Check whether a seller is an active, verified B2B vendor (public)
+      parameters:
+        - name: sellerId
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: B2B status for the seller
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/B2bSellerStatus"
+
+  /b2b/vendors/me:
+    get:
+      operationId: getMyB2bVendor
+      tags: [b2b]
+      summary: Get my B2B vendor profile
+      responses:
+        "200":
+          description: My B2B vendor profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/B2bVendor"
+    post:
+      operationId: createMyB2bVendor
+      tags: [b2b]
+      summary: Register as a B2B vendor
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/B2bVendorInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/B2bVendor"
+    put:
+      operationId: updateMyB2bVendor
+      tags: [b2b]
+      summary: Update my B2B vendor profile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/B2bVendorInput"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/B2bVendor"
+
+  /b2b/vendors/me/verification:
+    get:
+      operationId: getMyB2bVerification
+      tags: [b2b]
+      summary: Get my B2B verification status
+      responses:
+        "200":
+          description: Verification status
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/B2bVerificationStatus"
+
+  /admin/b2b/vendors:
+    get:
+      operationId: adminListB2bVendors
+      tags: [admin]
+      summary: Admin list B2B vendors
+      parameters:
+        - name: status
+          in: query
+          schema: { type: string }
+        - name: verified
+          in: query
+          schema: { type: string }
+      responses:
+        "200":
+          description: B2B vendors
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/B2bVendorListResponse"
+
+  /admin/b2b/vendors/{id}:
+    get:
+      operationId: adminGetB2bVendor
+      tags: [admin]
+      summary: Admin get B2B vendor detail
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Vendor detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/B2bAdminVendorDetail"
+
+  /admin/b2b/vendors/{id}/approve:
+    post:
+      operationId: adminApproveB2bVendor
+      tags: [admin]
+      summary: Admin approve (activate) a B2B vendor
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Approved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  /admin/b2b/vendors/{id}/reject:
+    post:
+      operationId: adminRejectB2bVendor
+      tags: [admin]
+      summary: Admin reject (suspend) a B2B vendor
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Rejected
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  /admin/b2b/vendors/{id}/documents/approve:
+    post:
+      operationId: adminApproveB2bVendorDocuments
+      tags: [admin]
+      summary: Admin approve B2B vendor documents
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Approved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  /admin/b2b/vendors/{id}/documents/reject:
+    post:
+      operationId: adminRejectB2bVendorDocuments
+      tags: [admin]
+      summary: Admin reject B2B vendor documents
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdminDocumentsRejectInput"
+      responses:
+        "200":
+          description: Rejected
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  # ── Orders ────────────────────────────────────────────────────────────────
+  /orders:
+    get:
+      operationId: listOrders
+      tags: [orders]
+      summary: List orders
+      parameters:
+        - name: status
+          in: query
+          schema: { type: string }
+        - name: page
+          in: query
+          schema: { type: integer, default: 1 }
+        - name: limit
+          in: query
+          schema: { type: integer, default: 20 }
+      responses:
+        "200":
+          description: Orders
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OrderListResponse"
+
+    post:
+      operationId: createOrder
+      tags: [orders]
+      summary: Create order
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OrderInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Order"
+
+  /orders/{id}:
+    get:
+      operationId: getOrder
+      tags: [orders]
+      summary: Get order
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Order
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Order"
+
+    patch:
+      operationId: updateOrderStatus
+      tags: [orders]
+      summary: Update order status
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OrderStatusUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Order"
+
+  # ── Cart ────────────────────────────────────────────────────────────────────
+  /cart:
+    get:
+      operationId: getCart
+      tags: [cart]
+      summary: Get cart
+      responses:
+        "200":
+          description: Cart
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Cart"
+
+    post:
+      operationId: addToCart
+      tags: [cart]
+      summary: Add item to cart
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CartItemInput"
+      responses:
+        "200":
+          description: Updated cart
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Cart"
+
+    delete:
+      operationId: clearCart
+      tags: [cart]
+      summary: Clear cart
+      responses:
+        "200":
+          description: Cleared
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  /cart/{productId}:
+    delete:
+      operationId: removeFromCart
+      tags: [cart]
+      summary: Remove item from cart
+      parameters:
+        - name: productId
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Updated cart
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Cart"
+
+  # ── Wishlist ────────────────────────────────────────────────────────────────
+  /wishlist:
+    get:
+      operationId: getWishlist
+      tags: [wishlist]
+      summary: Get wishlist
+      responses:
+        "200":
+          description: Wishlist items
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/WishlistItem"
+
+    post:
+      operationId: addToWishlist
+      tags: [wishlist]
+      summary: Add to wishlist
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/WishlistInput"
+      responses:
+        "201":
+          description: Added
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WishlistItem"
+
+  /wishlist/{productId}:
+    delete:
+      operationId: removeFromWishlist
+      tags: [wishlist]
+      summary: Remove from wishlist
+      parameters:
+        - name: productId
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Removed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  # ── Reviews ────────────────────────────────────────────────────────────────
+  /products/{id}/reviews:
+    get:
+      operationId: listProductReviews
+      tags: [reviews]
+      summary: List reviews for product
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Reviews
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Review"
+
+    post:
+      operationId: createReview
+      tags: [reviews]
+      summary: Create review
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReviewInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Review"
+
+  # ── Dashboard ────────────────────────────────────────────────────────────────
+  /dashboard/summary:
+    get:
+      operationId: getDashboardSummary
+      tags: [dashboard]
+      summary: Get dashboard summary stats
+      responses:
+        "200":
+          description: Summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardSummary"
+
+  /dashboard/recent-orders:
+    get:
+      operationId: getRecentOrders
+      tags: [dashboard]
+      summary: Get recent orders
+      responses:
+        "200":
+          description: Recent orders
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Order"
+
+  /dashboard/top-products:
+    get:
+      operationId: getTopProducts
+      tags: [dashboard]
+      summary: Get top-selling products
+      responses:
+        "200":
+          description: Top products
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Product"
+
+  /dashboard/revenue-chart:
+    get:
+      operationId: getRevenueChart
+      tags: [dashboard]
+      summary: Get revenue chart data (last 7 days)
+      responses:
+        "200":
+          description: Revenue data
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/RevenuePoint"
+
+  # ── Wallets ────────────────────────────────────────────────────────────────
+  /wallet:
+    get:
+      operationId: getWallet
+      tags: [wallets]
+      summary: Get my wallet
+      responses:
+        "200":
+          description: Wallet
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Wallet"
+
+  /wallet/transactions:
+    get:
+      operationId: listWalletTransactions
+      tags: [wallets]
+      summary: List wallet transactions
+      responses:
+        "200":
+          description: Transactions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/WalletTransaction"
+
+  # ── Ads ────────────────────────────────────────────────────────────────────
+  /ads/packages:
+    get:
+      operationId: listAdPackages
+      tags: [ads]
+      summary: List ad packages
+      responses:
+        "200":
+          description: Ad packages
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AdPackage"
+
+  /ads/campaigns:
+    get:
+      operationId: listAdCampaigns
+      tags: [ads]
+      summary: List my ad campaigns
+      responses:
+        "200":
+          description: Campaigns
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AdCampaign"
+
+    post:
+      operationId: createAdCampaign
+      tags: [ads]
+      summary: Create ad campaign
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdCampaignInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdCampaign"
+
+  # ── Affiliates ──────────────────────────────────────────────────────────────
+  /affiliates/me:
+    get:
+      operationId: getMyAffiliate
+      tags: [affiliates]
+      summary: Get my affiliate profile
+      responses:
+        "200":
+          description: Affiliate profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Affiliate"
+
+  /affiliates/links:
+    get:
+      operationId: listAffiliateLinks
+      tags: [affiliates]
+      summary: List my affiliate links
+      responses:
+        "200":
+          description: Links
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AffiliateLink"
+
+    post:
+      operationId: createAffiliateLink
+      tags: [affiliates]
+      summary: Create affiliate link
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AffiliateLinkInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AffiliateLink"
+
+  /affiliates/earnings:
+    get:
+      operationId: listAffiliateEarnings
+      tags: [affiliates]
+      summary: List affiliate earnings
+      responses:
+        "200":
+          description: Earnings
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AffiliateEarning"
+
+  /affiliates/earnings/by-vendor:
+    get:
+      operationId: listAffiliateEarningsByVendor
+      tags: [affiliates]
+      summary: List affiliate earnings grouped by vendor
+      responses:
+        "200":
+          description: Per-vendor earnings summary
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AffiliateVendorEarning"
+
+  /affiliates/track/{code}:
+    post:
+      operationId: trackAffiliateLink
+      tags: [affiliates]
+      security: []
+      summary: Record an impression or click for an affiliate link
+      parameters:
+        - name: code
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AffiliateTrackInput"
+      responses:
+        "200":
+          description: Recorded
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [ok]
+                properties:
+                  ok: { type: boolean }
+
+  /affiliates/banners:
+    get:
+      operationId: listAffiliateBanners
+      tags: [affiliates]
+      summary: List my affiliate banners
+      responses:
+        "200":
+          description: Banners
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AffiliateBanner"
+
+    post:
+      operationId: createAffiliateBanner
+      tags: [affiliates]
+      summary: Create an affiliate banner
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AffiliateBannerInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AffiliateBanner"
+
+  /seller/affiliate-commission:
+    get:
+      operationId: getSellerAffiliateCommission
+      tags: [sellers]
+      summary: Get my affiliate commission rate
+      responses:
+        "200":
+          description: Commission rate
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SellerAffiliateCommission"
+    put:
+      operationId: updateSellerAffiliateCommission
+      tags: [sellers]
+      summary: Update my affiliate commission rate
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SellerAffiliateCommission"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SellerAffiliateCommission"
+
+  # ── Support ─────────────────────────────────────────────────────────────────
+  /support/tickets:
+    get:
+      operationId: listSupportTickets
+      tags: [support]
+      summary: List my support tickets
+      responses:
+        "200":
+          description: Tickets
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SupportTicket"
+
+    post:
+      operationId: createSupportTicket
+      tags: [support]
+      summary: Create support ticket
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SupportTicketInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SupportTicket"
+
+  # ── Admin ───────────────────────────────────────────────────────────────────
+  /admin/users:
+    get:
+      operationId: adminListUsers
+      tags: [admin]
+      summary: Admin list users
+      parameters:
+        - name: page
+          in: query
+          schema: { type: integer, default: 1 }
+        - name: limit
+          in: query
+          schema: { type: integer, default: 20 }
+        - name: role
+          in: query
+          schema: { type: string }
+      responses:
+        "200":
+          description: Users
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserListResponse"
+
+  /admin/users/{id}:
+    patch:
+      operationId: adminUpdateUser
+      tags: [admin]
+      summary: Admin update user
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UserUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+
+  /admin/sellers:
+    get:
+      operationId: adminListSellers
+      tags: [admin]
+      summary: Admin list sellers
+      parameters:
+        - name: status
+          in: query
+          schema: { type: string }
+        - name: verified
+          in: query
+          schema: { type: string }
+      responses:
+        "200":
+          description: Sellers
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SellerListResponse"
+
+  /admin/sellers/{id}/approve:
+    post:
+      operationId: adminApproveSeller
+      tags: [admin]
+      summary: Approve seller
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Approved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  /admin/sellers/{id}/reject:
+    post:
+      operationId: adminRejectSeller
+      tags: [admin]
+      summary: Reject seller
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Rejected
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  /admin/sellers/{id}:
+    get:
+      operationId: adminGetSeller
+      tags: [admin]
+      summary: Admin get seller profile detail
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Seller detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminSellerDetail"
+
+  /admin/sellers/{id}/documents/approve:
+    post:
+      operationId: adminApproveSellerDocuments
+      tags: [admin]
+      summary: Admin approve seller documents
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Approved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  /admin/sellers/{id}/documents/reject:
+    post:
+      operationId: adminRejectSellerDocuments
+      tags: [admin]
+      summary: Admin reject seller documents
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdminDocumentsRejectInput"
+      responses:
+        "200":
+          description: Rejected
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  /admin/sellers/{id}/message:
+    post:
+      operationId: adminSendSellerMessage
+      tags: [admin]
+      summary: Admin send message to seller (creates a support ticket)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdminMessageInput"
+      responses:
+        "200":
+          description: Message sent
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  /admin/affiliates:
+    get:
+      operationId: adminListAffiliates
+      tags: [admin]
+      summary: Admin list affiliates
+      parameters:
+        - name: status
+          in: query
+          schema: { type: string }
+        - name: page
+          in: query
+          schema: { type: integer, default: 1 }
+        - name: limit
+          in: query
+          schema: { type: integer, default: 20 }
+      responses:
+        "200":
+          description: Affiliates
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [affiliates, total]
+                properties:
+                  affiliates:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/AdminAffiliate"
+                  total: { type: integer }
+
+  /admin/affiliates/{id}/status:
+    put:
+      operationId: adminUpdateAffiliateStatus
+      tags: [admin]
+      summary: Admin update affiliate status
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdminAffiliateStatusInput"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminAffiliate"
+
+  /admin/affiliates/{id}/commission:
+    put:
+      operationId: adminUpdateAffiliateCommission
+      tags: [admin]
+      summary: Admin override affiliate commission rate
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdminAffiliateCommissionInput"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminAffiliate"
+
+  /admin/stats:
+    get:
+      operationId: adminGetStats
+      tags: [admin]
+      summary: Get admin platform stats
+      responses:
+        "200":
+          description: Stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminStats"
+
+  /membership/plans:
+    get:
+      operationId: listMembershipPlans
+      tags: [membership]
+      summary: List active membership plans
+      responses:
+        "200":
+          description: Membership plans
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/MembershipPlan"
+
+  /membership/me:
+    get:
+      operationId: getMyMembership
+      tags: [membership]
+      summary: Get current seller membership status
+      responses:
+        "200":
+          description: Membership status
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MembershipStatus"
+
+  /membership/checkout:
+    post:
+      operationId: createMembershipCheckout
+      tags: [membership]
+      summary: Start a Stripe Checkout session for a membership plan
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MembershipCheckoutInput"
+      responses:
+        "200":
+          description: Checkout session created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CheckoutSessionResponse"
+
 components:
   schemas:
     HealthStatus:
       type: object
+      required: [status]
       properties:
-        status:
-          type: string
-      required:
-        - status
+        status: { type: string }
 
+    MessageResponse:
+      type: object
+      required: [message]
+      properties:
+        message: { type: string }
+
+    # ── Auth ──────────────────────────────────────────────────────────────────
+    LoginInput:
+      type: object
+      required: [email, password]
+      properties:
+        email: { type: string }
+        password: { type: string }
+
+    RegisterInput:
+      type: object
+      required: [email, password, name]
+      properties:
+        email: { type: string }
+        password: { type: string }
+        name: { type: string }
+        phone: { type: ["string", "null"] }
+        role: { type: string, enum: [buyer, seller, affiliate] }
+        business_name: { type: string, description: "Required when role is seller" }
+
+    AuthResponse:
+      type: object
+      required: [user, token]
+      properties:
+        user:
+          $ref: "#/components/schemas/User"
+        token: { type: string }
+
+    VerifyPhoneInput:
+      type: object
+      required: [user_id, code]
+      properties:
+        user_id: { type: integer }
+        code: { type: string }
+
+    ResendOtpInput:
+      type: object
+      required: [user_id, type]
+      properties:
+        user_id: { type: integer }
+        type: { type: string, enum: [email, phone] }
+        channel: { type: string, enum: [sms, whatsapp] }
+
+    UpdatePhoneInput:
+      type: object
+      required: [phone]
+      properties:
+        phone: { type: string }
+        channel: { type: string, enum: [sms, whatsapp] }
+
+    OtpSentResponse:
+      type: object
+      required: [message]
+      properties:
+        message: { type: string }
+        otp_code: { type: ["string", "null"] }
+
+    # ── User ──────────────────────────────────────────────────────────────────
+    User:
+      type: object
+      required: [id, email, name, role, status, created_at]
+      properties:
+        id: { type: integer }
+        email: { type: string }
+        name: { type: string }
+        phone: { type: ["string", "null"] }
+        phone_verified: { type: boolean }
+        email_verified: { type: boolean }
+        avatar: { type: ["string", "null"] }
+        role: { type: string }
+        status: { type: string }
+        country_code: { type: ["string", "null"] }
+        preferred_currency: { type: ["string", "null"] }
+        created_at: { type: string }
+
+    UserUpdate:
+      type: object
+      properties:
+        name: { type: string }
+        phone: { type: ["string", "null"] }
+        avatar: { type: ["string", "null"] }
+        status: { type: string }
+        role: { type: string }
+
+    UserListResponse:
+      type: object
+      required: [users, total, page, limit]
+      properties:
+        users:
+          type: array
+          items:
+            $ref: "#/components/schemas/User"
+        total: { type: integer }
+        page: { type: integer }
+        limit: { type: integer }
+
+    # ── Product ──────────────────────────────────────────────────────────────
+    Product:
+      type: object
+      required: [id, name, price, status, created_at]
+      properties:
+        id: { type: integer }
+        seller_id: { type: integer }
+        category_id: { type: ["integer", "null"] }
+        name: { type: string }
+        slug: { type: string }
+        description: { type: ["string", "null"] }
+        price: { type: number }
+        compare_price: { type: ["number", "null"] }
+        cost_price: { type: ["number", "null"] }
+        sku: { type: ["string", "null"] }
+        stock: { type: integer }
+        images: { type: array, items: { type: string } }
+        status: { type: string }
+        is_featured: { type: boolean }
+        is_b2b: { type: boolean }
+        moq: { type: ["integer", "null"] }
+        views: { type: integer }
+        sales_count: { type: integer }
+        rating: { type: number }
+        review_count: { type: integer }
+        video_url: { type: ["string", "null"] }
+        tags: { type: array, items: { type: string } }
+        created_at: { type: string }
+
+    ProductDetail:
+      type: object
+      required: [id, name, price, status, created_at]
+      properties:
+        id: { type: integer }
+        seller_id: { type: integer }
+        category_id: { type: ["integer", "null"] }
+        name: { type: string }
+        slug: { type: string }
+        description: { type: ["string", "null"] }
+        price: { type: number }
+        compare_price: { type: ["number", "null"] }
+        sku: { type: ["string", "null"] }
+        stock: { type: integer }
+        images: { type: array, items: { type: string } }
+        status: { type: string }
+        is_featured: { type: boolean }
+        views: { type: integer }
+        sales_count: { type: integer }
+        rating: { type: number }
+        review_count: { type: integer }
+        video_url: { type: ["string", "null"] }
+        tags: { type: array, items: { type: string } }
+        is_b2b: { type: boolean }
+        moq: { type: ["integer", "null"] }
+        created_at: { type: string }
+        seller:
+          $ref: "#/components/schemas/Seller"
+        category:
+          $ref: "#/components/schemas/Category"
+        reviews:
+          type: array
+          items:
+            $ref: "#/components/schemas/Review"
+        variants:
+          type: array
+          items:
+            $ref: "#/components/schemas/ProductVariant"
+
+    ProductInput:
+      type: object
+      required: [name, price]
+      properties:
+        name: { type: string }
+        description: { type: string }
+        price: { type: number }
+        compare_price: { type: ["number", "null"] }
+        cost_price: { type: ["number", "null"] }
+        sku: { type: ["string", "null"] }
+        stock: { type: integer }
+        category_id: { type: ["integer", "null"] }
+        images: { type: array, items: { type: string } }
+        video_url: { type: ["string", "null"] }
+        status: { type: string, enum: [draft, active, inactive] }
+        is_featured: { type: boolean }
+        tags: { type: array, items: { type: string } }
+
+    ProductVariant:
+      type: object
+      required: [id, product_id, attribute_name, attribute_value]
+      properties:
+        id: { type: integer }
+        product_id: { type: integer }
+        attribute_name: { type: string }
+        attribute_value: { type: string }
+        sku: { type: ["string", "null"] }
+        price_modifier: { type: number }
+        stock: { type: integer }
+        image_url: { type: ["string", "null"] }
+        sort_order: { type: integer }
+
+    ProductVariantInput:
+      type: object
+      required: [attribute_name, attribute_value]
+      properties:
+        attribute_name: { type: string }
+        attribute_value: { type: string }
+        sku: { type: ["string", "null"] }
+        price_modifier: { type: number }
+        stock: { type: integer }
+        image_url: { type: ["string", "null"] }
+        sort_order: { type: integer }
+
+    ProductVariantsInput:
+      type: object
+      required: [variants]
+      properties:
+        variants:
+          type: array
+          items:
+            $ref: "#/components/schemas/ProductVariantInput"
+
+    ProductUpdate:
+      type: object
+      properties:
+        name: { type: string }
+        description: { type: string }
+        price: { type: number }
+        compare_price: { type: ["number", "null"] }
+        stock: { type: integer }
+        sku: { type: ["string", "null"] }
+        category_id: { type: ["integer", "null"] }
+        images: { type: array, items: { type: string } }
+        video_url: { type: ["string", "null"] }
+        status: { type: string }
+        is_featured: { type: boolean }
+        tags: { type: array, items: { type: string } }
+
+    ProductListResponse:
+      type: object
+      required: [products, total, page, limit]
+      properties:
+        products:
+          type: array
+          items:
+            $ref: "#/components/schemas/Product"
+        total: { type: integer }
+        page: { type: integer }
+        limit: { type: integer }
+
+    # ── Branding ──────────────────────────────────────────────────────────────
+    Branding:
+      type: object
+      required: [site_name, logo_type, logo_text]
+      properties:
+        site_name: { type: string }
+        logo_type: { type: string }
+        logo_text: { type: ["string", "null"] }
+        logo_image_url: { type: ["string", "null"] }
+        footer_logo_image_url: { type: ["string", "null"] }
+        favicon_url: { type: ["string", "null"] }
+
+    # ── Category ──────────────────────────────────────────────────────────────
+    Category:
+      type: object
+      required: [id, name, slug]
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        slug: { type: string }
+        description: { type: ["string", "null"] }
+        image_url: { type: ["string", "null"] }
+        parent_id: { type: ["integer", "null"] }
+        sort_order: { type: integer }
+        product_count: { type: integer }
+
+    CategoryInput:
+      type: object
+      required: [name]
+      properties:
+        name: { type: string }
+        description: { type: ["string", "null"] }
+        image_url: { type: ["string", "null"] }
+        parent_id: { type: ["integer", "null"] }
+        sort_order: { type: integer }
+
+    # ── Seller ────────────────────────────────────────────────────────────────
+    Seller:
+      type: object
+      required: [id, user_id, business_name, status]
+      properties:
+        id: { type: integer }
+        user_id: { type: integer }
+        business_name: { type: string }
+        business_description: { type: ["string", "null"] }
+        logo_url: { type: ["string", "null"] }
+        banner_url: { type: ["string", "null"] }
+        country_code: { type: ["string", "null"] }
+        status: { type: string }
+        rating: { type: number }
+        review_count: { type: integer }
+        total_sales: { type: integer }
+        total_products: { type: integer }
+        verified: { type: boolean }
+        is_featured: { type: boolean }
+        joined_at: { type: string }
+        documents_status: { type: string }
+
+    SellerDocument:
+      type: object
+      properties:
+        url: { type: string }
+        filename: { type: string }
+        type: { type: string }
+        uploaded_at: { type: string }
+
+    SellerVerificationStatus:
+      type: object
+      required: [status, verified, email_verified, phone_verified, documents, documents_status]
+      properties:
+        status: { type: string }
+        verified: { type: boolean }
+        email_verified: { type: boolean }
+        phone_verified: { type: boolean }
+        phone: { type: ["string", "null"] }
+        documents:
+          type: array
+          items:
+            $ref: "#/components/schemas/SellerDocument"
+        documents_status: { type: string }
+        documents_rejection_reason: { type: ["string", "null"] }
+        documents_submitted_at: { type: ["string", "null"] }
+        documents_reviewed_at: { type: ["string", "null"] }
+
+    SellerDocumentsUploadResponse:
+      type: object
+      required: [documents, documents_status, message]
+      properties:
+        documents:
+          type: array
+          items:
+            $ref: "#/components/schemas/SellerDocument"
+        documents_status: { type: string }
+        message: { type: string }
+
+    AdminDocumentsRejectInput:
+      type: object
+      properties:
+        reason: { type: string }
+
+    SellerDocumentsUploadInput:
+      type: object
+      properties:
+        note: { type: string }
+
+    # ── B2B ───────────────────────────────────────────────────────────────────
+    B2bModuleStatus:
+      type: object
+      required: [enabled]
+      properties:
+        enabled: { type: boolean }
+        min_moq: { type: integer }
+        commission_rate: { type: number }
+
+    B2bVendor:
+      type: object
+      required: [id, seller_id, company_name, status, verified]
+      properties:
+        id: { type: integer }
+        seller_id: { type: integer }
+        company_name: { type: string }
+        company_description: { type: ["string", "null"] }
+        logo_url: { type: ["string", "null"] }
+        banner_url: { type: ["string", "null"] }
+        industry: { type: ["string", "null"] }
+        country_code: { type: ["string", "null"] }
+        status: { type: string }
+        verified: { type: boolean }
+        documents_status: { type: string }
+        created_at: { type: string }
+
+    B2bVendorProduct:
+      type: object
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        price: { type: number }
+        moq: { type: ["integer", "null"] }
+        images: { type: array, items: { type: string } }
+        stock: { type: integer }
+
+    B2bVendorDetail:
+      allOf:
+        - $ref: "#/components/schemas/B2bVendor"
+        - type: object
+          properties:
+            products:
+              type: array
+              items:
+                $ref: "#/components/schemas/B2bVendorProduct"
+
+    B2bSellerStatus:
+      type: object
+      required: [is_b2b]
+      properties:
+        is_b2b: { type: boolean }
+        vendor_id: { type: ["integer", "null"] }
+        company_name: { type: ["string", "null"] }
+
+    B2bVendorListResponse:
+      type: object
+      required: [vendors, total]
+      properties:
+        vendors:
+          type: array
+          items:
+            $ref: "#/components/schemas/B2bVendor"
+        total: { type: integer }
+
+    B2bVendorInput:
+      type: object
+      required: [company_name]
+      properties:
+        company_name: { type: string }
+        company_description: { type: ["string", "null"] }
+        logo_url: { type: ["string", "null"] }
+        banner_url: { type: ["string", "null"] }
+        industry: { type: ["string", "null"] }
+        country_code: { type: ["string", "null"] }
+
+    B2bVerificationStatus:
+      type: object
+      required: [status, verified, email_verified, phone_verified, documents, documents_status]
+      properties:
+        status: { type: string }
+        verified: { type: boolean }
+        email_verified: { type: boolean }
+        phone_verified: { type: boolean }
+        phone: { type: ["string", "null"] }
+        documents:
+          type: array
+          items:
+            $ref: "#/components/schemas/SellerDocument"
+        documents_status: { type: string }
+        documents_rejection_reason: { type: ["string", "null"] }
+        documents_submitted_at: { type: ["string", "null"] }
+        documents_reviewed_at: { type: ["string", "null"] }
+
+    B2bAdminVendorDetail:
+      allOf:
+        - $ref: "#/components/schemas/B2bVendor"
+        - type: object
+          properties:
+            seller_business_name: { type: ["string", "null"] }
+            documents:
+              type: array
+              items:
+                $ref: "#/components/schemas/SellerDocument"
+            documents_rejection_reason: { type: ["string", "null"] }
+            documents_submitted_at: { type: ["string", "null"] }
+            documents_reviewed_at: { type: ["string", "null"] }
+
+    SellerUpdate:
+      type: object
+      properties:
+        business_name: { type: string }
+        business_description: { type: ["string", "null"] }
+        logo_url: { type: ["string", "null"] }
+        banner_url: { type: ["string", "null"] }
+        country_code: { type: ["string", "null"] }
+
+    SellerListResponse:
+      type: object
+      required: [sellers, total]
+      properties:
+        sellers:
+          type: array
+          items:
+            $ref: "#/components/schemas/Seller"
+        total: { type: integer }
+
+    # ── Order ─────────────────────────────────────────────────────────────────
+    Order:
+      type: object
+      required: [id, user_id, status, total_amount, created_at]
+      properties:
+        id: { type: integer }
+        user_id: { type: integer }
+        status: { type: string }
+        payment_status: { type: string }
+        payment_method: { type: ["string", "null"] }
+        subtotal: { type: number }
+        shipping_cost: { type: number }
+        discount_amount: { type: number }
+        total_amount: { type: number }
+        items: { type: array, items: { type: object } }
+        shipping_address: { type: object }
+        notes: { type: ["string", "null"] }
+        created_at: { type: string }
+
+    OrderInput:
+      type: object
+      required: [items, shipping_address]
+      properties:
+        items:
+          type: array
+          items:
+            type: object
+            required: [product_id, quantity]
+            properties:
+              product_id: { type: integer }
+              quantity: { type: integer }
+              variant_id: { type: ["integer", "null"] }
+        shipping_address: { type: object }
+        coupon_code: { type: ["string", "null"] }
+        payment_method: { type: string }
+        notes: { type: ["string", "null"] }
+
+    OrderStatusUpdate:
+      type: object
+      required: [status]
+      properties:
+        status: { type: string }
+
+    OrderListResponse:
+      type: object
+      required: [orders, total, page, limit]
+      properties:
+        orders:
+          type: array
+          items:
+            $ref: "#/components/schemas/Order"
+        total: { type: integer }
+        page: { type: integer }
+        limit: { type: integer }
+
+    # ── Cart ──────────────────────────────────────────────────────────────────
+    Cart:
+      type: object
+      required: [id, user_id, items]
+      properties:
+        id: { type: integer }
+        user_id: { type: integer }
+        items: { type: array, items: { type: object } }
+        total: { type: number }
+        item_count: { type: integer }
+
+    CartItemInput:
+      type: object
+      required: [product_id, quantity]
+      properties:
+        product_id: { type: integer }
+        quantity: { type: integer }
+        variant_id: { type: ["integer", "null"] }
+
+    # ── Wishlist ──────────────────────────────────────────────────────────────
+    WishlistItem:
+      type: object
+      required: [id, user_id, product_id, created_at]
+      properties:
+        id: { type: integer }
+        user_id: { type: integer }
+        product_id: { type: integer }
+        created_at: { type: string }
+        product:
+          $ref: "#/components/schemas/Product"
+
+    WishlistInput:
+      type: object
+      required: [product_id]
+      properties:
+        product_id: { type: integer }
+
+    # ── Review ────────────────────────────────────────────────────────────────
+    Review:
+      type: object
+      required: [id, product_id, user_id, rating, created_at]
+      properties:
+        id: { type: integer }
+        product_id: { type: integer }
+        user_id: { type: integer }
+        rating: { type: integer }
+        title: { type: ["string", "null"] }
+        body: { type: ["string", "null"] }
+        verified_purchase: { type: boolean }
+        helpful_votes: { type: integer }
+        created_at: { type: string }
+        user:
+          $ref: "#/components/schemas/User"
+
+    ReviewInput:
+      type: object
+      required: [rating]
+      properties:
+        rating: { type: integer }
+        title: { type: ["string", "null"] }
+        body: { type: ["string", "null"] }
+
+    # ── Dashboard ─────────────────────────────────────────────────────────────
+    DashboardSummary:
+      type: object
+      required: [total_orders, total_revenue, total_products, total_users, pending_orders, total_sellers]
+      properties:
+        total_orders: { type: integer }
+        total_revenue: { type: number }
+        total_products: { type: integer }
+        total_users: { type: integer }
+        pending_orders: { type: integer }
+        total_sellers: { type: integer }
+        new_users_today: { type: integer }
+        orders_today: { type: integer }
+
+    RevenuePoint:
+      type: object
+      required: [date, revenue, orders]
+      properties:
+        date: { type: string }
+        revenue: { type: number }
+        orders: { type: integer }
+
+    # ── Wallet ────────────────────────────────────────────────────────────────
+    Wallet:
+      type: object
+      required: [id, user_id, available_balance, currency]
+      properties:
+        id: { type: integer }
+        user_id: { type: integer }
+        available_balance: { type: number }
+        pending_balance: { type: number }
+        total_withdrawn: { type: number }
+        total_earned: { type: number }
+        currency: { type: string }
+
+    WalletTransaction:
+      type: object
+      required: [id, wallet_id, type, amount, status, created_at]
+      properties:
+        id: { type: integer }
+        wallet_id: { type: integer }
+        type: { type: string }
+        amount: { type: number }
+        currency: { type: string }
+        description: { type: ["string", "null"] }
+        status: { type: string }
+        created_at: { type: string }
+
+    # ── Ads ───────────────────────────────────────────────────────────────────
+    AdPackage:
+      type: object
+      required: [id, name, price, duration_days]
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        description: { type: ["string", "null"] }
+        price: { type: number }
+        duration_days: { type: integer }
+        max_ads: { type: integer }
+        ad_types: { type: array, items: { type: string } }
+        placements: { type: array, items: { type: string } }
+        features: { type: array, items: { type: string } }
+        is_active: { type: boolean }
+
+    AdCampaign:
+      type: object
+      required: [id, user_id, name, type, placement, status, created_at]
+      properties:
+        id: { type: integer }
+        user_id: { type: integer }
+        package_id: { type: integer }
+        name: { type: string }
+        type: { type: string }
+        title: { type: ["string", "null"] }
+        description: { type: ["string", "null"] }
+        image_url: { type: ["string", "null"] }
+        target_url: { type: ["string", "null"] }
+        placement: { type: string }
+        status: { type: string }
+        impressions: { type: integer }
+        clicks: { type: integer }
+        start_date: { type: ["string", "null"] }
+        end_date: { type: ["string", "null"] }
+        created_at: { type: string }
+
+    AdCampaignInput:
+      type: object
+      required: [package_id, name, type, placement]
+      properties:
+        package_id: { type: integer }
+        name: { type: string }
+        type: { type: string }
+        title: { type: ["string", "null"] }
+        description: { type: ["string", "null"] }
+        image_url: { type: ["string", "null"] }
+        target_url: { type: ["string", "null"] }
+        placement: { type: string }
+        start_date: { type: ["string", "null"] }
+        end_date: { type: ["string", "null"] }
+
+    # ── Affiliate ─────────────────────────────────────────────────────────────
+    Affiliate:
+      type: object
+      required: [id, user_id, referral_code, status]
+      properties:
+        id: { type: integer }
+        user_id: { type: integer }
+        referral_code: { type: string }
+        commission_rate: { type: number }
+        total_earnings: { type: number }
+        pending_earnings: { type: number }
+        paid_earnings: { type: number }
+        total_clicks: { type: integer }
+        total_impressions: { type: integer }
+        total_conversions: { type: integer }
+        status: { type: string }
+
+    AffiliateLink:
+      type: object
+      required: [id, affiliate_id, code, url]
+      properties:
+        id: { type: integer }
+        affiliate_id: { type: integer }
+        product_id: { type: ["integer", "null"] }
+        seller_id: { type: ["integer", "null"] }
+        seller_name: { type: ["string", "null"] }
+        commission_rate: { type: ["number", "null"] }
+        code: { type: string }
+        url: { type: string }
+        impressions: { type: integer }
+        clicks: { type: integer }
+        conversions: { type: integer }
+        earned: { type: number }
+        created_at: { type: string }
+
+    AffiliateLinkInput:
+      type: object
+      required: [product_id]
+      properties:
+        product_id: { type: integer }
+
+    AffiliateTrackInput:
+      type: object
+      required: [type]
+      properties:
+        type: { type: string, enum: [impression, click] }
+
+    AffiliateEarning:
+      type: object
+      required: [id, affiliate_id, order_id, amount, status, created_at]
+      properties:
+        id: { type: integer }
+        affiliate_id: { type: integer }
+        order_id: { type: integer }
+        product_id: { type: ["integer", "null"] }
+        seller_id: { type: ["integer", "null"] }
+        seller_name: { type: ["string", "null"] }
+        commission_rate: { type: ["number", "null"] }
+        amount: { type: number }
+        status: { type: string }
+        settled_at: { type: ["string", "null"] }
+        created_at: { type: string }
+
+    AffiliateBanner:
+      type: object
+      required: [id, affiliate_id, link_id, size, cta_text, image_url, created_at]
+      properties:
+        id: { type: integer }
+        affiliate_id: { type: integer }
+        link_id: { type: integer }
+        product_id: { type: ["integer", "null"] }
+        product_title: { type: ["string", "null"] }
+        size: { type: string }
+        headline: { type: ["string", "null"] }
+        cta_text: { type: string }
+        image_url: { type: string }
+        embed_code: { type: ["string", "null"] }
+        created_at: { type: string }
+
+    AffiliateBannerInput:
+      type: object
+      required: [link_id]
+      properties:
+        link_id: { type: integer }
+        size: { type: string, enum: ["300x250", "728x90", "160x600", "320x50"] }
+        headline: { type: string }
+        cta_text: { type: string }
+
+    AffiliateVendorEarning:
+      type: object
+      required: [seller_id, seller_name, total_earned, pending_earned, paid_earned, conversions]
+      properties:
+        seller_id: { type: integer }
+        seller_name: { type: string }
+        commission_rate: { type: ["number", "null"] }
+        total_earned: { type: number }
+        pending_earned: { type: number }
+        paid_earned: { type: number }
+        conversions: { type: integer }
+
+    SellerAffiliateCommission:
+      type: object
+      required: [commission_rate]
+      properties:
+        commission_rate: { type: number }
+
+    # ── Support ───────────────────────────────────────────────────────────────
+    SupportTicket:
+      type: object
+      required: [id, user_id, subject, status, created_at]
+      properties:
+        id: { type: integer }
+        user_id: { type: integer }
+        subject: { type: string }
+        message: { type: string }
+        status: { type: string }
+        priority: { type: string }
+        category: { type: ["string", "null"] }
+        admin_reply: { type: ["string", "null"] }
+        replied_at: { type: ["string", "null"] }
+        created_at: { type: string }
+
+    SupportTicketInput:
+      type: object
+      required: [subject, message]
+      properties:
+        subject: { type: string }
+        message: { type: string }
+        priority: { type: string, enum: [low, normal, high, urgent] }
+        category: { type: ["string", "null"] }
+
+    # ── Admin Seller Detail + Messaging ─────────────────────────────────────────
+    AdminSellerDetail:
+      type: object
+      required: [id, user_id, user_name, user_email, business_name, status, rating, review_count, total_sales, total_products, verified, is_featured, affiliate_commission_rate, joined_at, created_at]
+      properties:
+        id: { type: integer }
+        user_id: { type: integer }
+        user_name: { type: string }
+        user_email: { type: string }
+        user_phone: { type: ["string", "null"] }
+        business_name: { type: string }
+        business_description: { type: ["string", "null"] }
+        logo_url: { type: ["string", "null"] }
+        banner_url: { type: ["string", "null"] }
+        country_code: { type: ["string", "null"] }
+        business_type: { type: ["string", "null"] }
+        tax_id: { type: ["string", "null"] }
+        membership_plan: { type: ["string", "null"] }
+        status: { type: string }
+        rating: { type: number }
+        review_count: { type: integer }
+        total_sales: { type: integer }
+        total_products: { type: integer }
+        affiliate_commission_rate: { type: number }
+        verified: { type: boolean }
+        is_featured: { type: boolean }
+        joined_at: { type: string }
+        created_at: { type: string }
+        email_verified: { type: boolean }
+        phone_verified: { type: boolean }
+        documents:
+          type: array
+          items:
+            $ref: "#/components/schemas/SellerDocument"
+        documents_status: { type: string }
+        documents_rejection_reason: { type: ["string", "null"] }
+        documents_submitted_at: { type: ["string", "null"] }
+        documents_reviewed_at: { type: ["string", "null"] }
+
+    AdminMessageInput:
+      type: object
+      required: [subject, message]
+      properties:
+        subject: { type: string }
+        message: { type: string }
+
+    # ── Admin Affiliate ─────────────────────────────────────────────────────────
+    AdminAffiliateStatusInput:
+      type: object
+      required: [status]
+      properties:
+        status: { type: string }
+
+    AdminAffiliateCommissionInput:
+      type: object
+      required: [commission_rate]
+      properties:
+        commission_rate: { type: number }
+
+    AdminAffiliate:
+      type: object
+      required: [id, user_id, user_name, user_email, referral_code, commission_rate, status, total_earned, pending_balance, available_balance, total_links, total_conversions, created_at]
+      properties:
+        id: { type: integer }
+        user_id: { type: integer }
+        user_name: { type: string }
+        user_email: { type: string }
+        referral_code: { type: string }
+        commission_rate: { type: number }
+        status: { type: string }
+        total_earned: { type: number }
+        pending_balance: { type: number }
+        available_balance: { type: number }
+        total_links: { type: integer }
+        total_conversions: { type: integer }
+        created_at: { type: string }
+
+    # ── Admin Stats ────────────────────────────────────────────────────────────
+    AdminStats:
+      type: object
+      required: [total_users, total_sellers, total_products, total_orders, total_revenue]
+      properties:
+        total_users: { type: integer }
+        total_sellers: { type: integer }
+        total_products: { type: integer }
+        total_orders: { type: integer }
+        total_revenue: { type: number }
+        pending_sellers: { type: integer }
+        active_campaigns: { type: integer }
+        open_tickets: { type: integer }
+        users_by_role:
+          type: array
+          items:
+            type: object
+            required: [role, count]
+            properties:
+              role: { type: string }
+              count: { type: integer }
+
+    # ── Membership ──────────────────────────────────────────────────────────────
+    MembershipPlan:
+      type: object
+      required: [id, name, slug, price, currency, interval, is_active, purchasable]
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        slug: { type: string }
+        description: { type: ["string", "null"] }
+        price: { type: number }
+        currency: { type: string }
+        interval: { type: string }
+        features: { type: ["string", "null"] }
+        is_active: { type: boolean }
+        trial_days: { type: integer }
+        max_products: { type: ["integer", "null"] }
+        commission_rate: { type: ["number", "null"] }
+        badge: { type: ["string", "null"] }
+        purchasable: { type: boolean }
+
+    MembershipStatus:
+      type: object
+      required: [active]
+      properties:
+        active: { type: boolean }
+        status: { type: ["string", "null"] }
+        plan:
+          oneOf:
+            - $ref: "#/components/schemas/MembershipPlan"
+            - type: "null"
+        current_period_end: { type: ["integer", "null"] }
+        cancel_at_period_end: { type: ["boolean", "null"] }
+
+    MembershipCheckoutInput:
+      type: object
+      required: [plan_id]
+      properties:
+        plan_id: { type: integer }
+
+    CheckoutSessionResponse:
+      type: object
+      required: [url]
+      properties:
+        url: { type: string }

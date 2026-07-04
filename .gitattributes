@@ -1,0 +1,2 @@
+# LFS rules removed — old backup archives were deleted from the project.
+# Do not track backup archives (*.zip, *.sql) with Git LFS.

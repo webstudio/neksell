@@ -1,0 +1,46 @@
+import { pgTable, text, timestamp, boolean, integer, real } from "drizzle-orm/pg-core";
+
+export const siteSettingsTable = pgTable("site_settings", {
+  id: text("id").primaryKey(),
+  siteName: text("site_name").notNull(),
+  tagline: text("tagline"),
+  logoType: text("logo_type").notNull().default("text"),
+  logoText: text("logo_text"),
+  logoImageUrl: text("logo_image_url"),
+  footerLogoImageUrl: text("footer_logo_image_url"),
+  faviconUrl: text("favicon_url"),
+  socialFacebook: text("social_facebook"),
+  socialInstagram: text("social_instagram"),
+  socialTwitter: text("social_twitter"),
+  socialYoutube: text("social_youtube"),
+  socialTiktok: text("social_tiktok"),
+  socialLinkedin: text("social_linkedin"),
+  socialWhatsapp: text("social_whatsapp"),
+  supportEmail: text("support_email"),
+  googleAnalyticsId: text("google_analytics_id"),
+  googleTagManagerId: text("google_tag_manager_id"),
+  theme: text("theme").notNull().default("flame"),
+  taxEnabled: boolean("tax_enabled").notNull().default(true),
+  /* Payment gateway settings */
+  stripeEnabled: boolean("stripe_enabled").notNull().default(true),
+  paypalEnabled: boolean("paypal_enabled").notNull().default(false),
+  paypalClientId: text("paypal_client_id"),
+  paypalClientSecret: text("paypal_client_secret"),
+  paypalMode: text("paypal_mode").notNull().default("sandbox"),
+  bankTransferEnabled: boolean("bank_transfer_enabled").notNull().default(true),
+  bankTransferInstructions: text("bank_transfer_instructions"),
+  geoIpDetectionEnabled: boolean("geo_ip_detection_enabled").notNull().default(false),
+  /* Twilio SMS / WhatsApp settings */
+  twilioAccountSid: text("twilio_account_sid"),
+  twilioAuthToken: text("twilio_auth_token"),
+  twilioSmsFrom: text("twilio_sms_from"),
+  twilioWhatsappFrom: text("twilio_whatsapp_from"),
+  twilioSmsEnabled: boolean("twilio_sms_enabled").notNull().default(false),
+  twilioWhatsappEnabled: boolean("twilio_whatsapp_enabled").notNull().default(false),
+  b2bModuleEnabled: boolean("b2b_module_enabled").notNull().default(true),
+  b2bMinMoq: integer("b2b_min_moq").notNull().default(1),
+  b2bCommissionRate: real("b2b_commission_rate").notNull().default(5),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export type SiteSettings = typeof siteSettingsTable.$inferSelect;
