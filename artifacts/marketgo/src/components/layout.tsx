@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useLocation } from "wouter";
-import { ShoppingCart, User, Search, ChevronDown, Menu, X, Globe } from "lucide-react";
+import { ShoppingCart, User, Search, ChevronDown, Globe } from "lucide-react";
 import { useAuth } from "../lib/auth";
 import { useGetCart, getGetCartQueryKey } from "@workspace/api-client-react";
 import { useI18n, LANGUAGES, COUNTRY_LANGS, type LangCode } from "../lib/i18n";
@@ -244,10 +244,28 @@ export const Layout = ({ children }: { children: React.ReactNode }) => {
 
               {/* Mobile menu toggle */}
               <button
-                className="md:hidden p-1.5 text-gray-600"
+                aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
+                aria-expanded={mobileMenuOpen}
+                className="md:hidden relative w-9 h-9 flex items-center justify-center rounded-full text-gray-600 hover:text-orange-500 hover:bg-orange-50 active:scale-90 transition-all duration-200"
                 onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
               >
-                {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+                <span className="relative w-4.5 h-3.5 flex flex-col justify-between">
+                  <span
+                    className={`block h-0.5 w-full bg-current rounded-full transition-all duration-300 ease-out origin-center ${
+                      mobileMenuOpen ? "rotate-45 translate-y-[7px]" : ""
+                    }`}
+                  />
+                  <span
+                    className={`block h-0.5 w-full bg-current rounded-full transition-all duration-200 ease-out ${
+                      mobileMenuOpen ? "opacity-0 scale-x-0" : "opacity-100 scale-x-100"
+                    }`}
+                  />
+                  <span
+                    className={`block h-0.5 w-full bg-current rounded-full transition-all duration-300 ease-out origin-center ${
+                      mobileMenuOpen ? "-rotate-45 -translate-y-[7px]" : ""
+                    }`}
+                  />
+                </span>
               </button>
             </div>
           </div>
