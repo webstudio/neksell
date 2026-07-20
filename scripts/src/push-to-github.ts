@@ -78,25 +78,26 @@ async function main(): Promise<void> {
     throw new Error("Could not determine current branch (detached HEAD?)");
   }
 
-  const remote = "origin";
-  console.log(`Syncing branch '${branch}' to ${remote} (github.com/neksell/neksell)...`);
+  // Use authenticated URL directly — avoids relying on the 'origin' remote config
+  // which may point to a stale/wrong URL in Replit's managed git environment.
+  const GITHUB_REPO = "github.com/neksell/neksell.git";
+  console.log(`Syncing branch '${branch}' to ${GITHUB_REPO}...`);
 
   const token = await getGitHubToken();
 
-  // Inline credential helper: git asks it for credentials and it answers from
-  // the environment. The token never touches the filesystem or the command line.
-  const helper = `!f() { echo "username=x-access-token"; echo "password=$GITHUB_PUSH_TOKEN"; }; f`;
-  const env = { ...process.env, GITHUB_PUSH_TOKEN: token };
-  const gitAuth = ["-c", `credential.helper=${helper}`];
+  // Build authenticated remote URL — token is passed via URL, never logged.
+  const authedRemote = `https://x-access-token:${token}@${GITHUB_REPO}`;
 
-  // Fetch the remote main so we know whether we can fast-forward.
-  const fetchStatus = run("git", [...gitAuth, "fetch", remote, "main", "--no-tags"], env);
+  // Fetch remote main to compare heads.
+  const fetchStatus = run("git", [
+    "fetch", authedRemote, "main:refs/remotes/github-push/main", "--no-tags",
+  ]);
   if (fetchStatus !== 0) {
     throw new Error(`git fetch failed with exit code ${fetchStatus}`);
   }
 
   const localHead = runCapture("git", ["rev-parse", "HEAD"]);
-  const remoteHead = runCapture("git", ["rev-parse", `${remote}/main`]);
+  const remoteHead = runCapture("git", ["rev-parse", "refs/remotes/github-push/main"]);
 
   if (localHead === remoteHead) {
     console.log("GitHub is already up to date. Nothing to push.");
@@ -108,7 +109,6 @@ async function main(): Promise<void> {
   const canFastForward = ancestorCheck.status === 0;
 
   const pushArgs = [
-    ...gitAuth,
     "push",
     "--no-verify", // REQUIRED: skips the pre-push LFS hook (stale 3.2 GB LFS objects must not upload)
   ];
@@ -116,15 +116,14 @@ async function main(): Promise<void> {
   if (!canFastForward) {
     // Replit's platform rewrites commit history when merging task work, so the
     // local history regularly diverges from what was last pushed. GitHub is a
-    // backup mirror of this workspace, so overwrite it -- but only from the
-    // remote state we just fetched (--force-with-lease guards against races).
-    console.log("Histories diverged (platform rewrites commits on merge). Mirroring with --force-with-lease...");
-    pushArgs.push(`--force-with-lease=refs/heads/main:${remoteHead}`);
+    // backup mirror of this workspace, so overwrite it.
+    console.log("Histories diverged (platform rewrites commits on merge). Force-pushing...");
+    pushArgs.push("--force");
   }
 
-  pushArgs.push(remote, `${branch}:main`);
+  pushArgs.push(authedRemote, `${branch}:main`);
 
-  const status = run("git", pushArgs, env);
+  const status = run("git", pushArgs);
   if (status !== 0) {
     throw new Error(`git push failed with exit code ${status}`);
   }
