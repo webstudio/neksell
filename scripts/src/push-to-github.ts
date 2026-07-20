@@ -88,34 +88,13 @@ async function main(): Promise<void> {
   // Build authenticated remote URL — token is passed via URL, never logged.
   const authedRemote = `https://x-access-token:${token}@${GITHUB_REPO}`;
 
-  // Try to fetch remote main — if the repo is brand new (empty) this will fail, which is fine.
-  const fetchResult = spawnSync("git", [
-    "fetch", authedRemote, "main:refs/remotes/github-push/main", "--no-tags",
-  ], { stdio: "inherit" });
-  const remoteExists = fetchResult.status === 0;
-
-  if (remoteExists) {
-    const localHead = runCapture("git", ["rev-parse", "HEAD"]);
-    const remoteHead = runCapture("git", ["rev-parse", "refs/remotes/github-push/main"]);
-
-    if (localHead === remoteHead) {
-      console.log("GitHub is already up to date. Nothing to push.");
-      return;
-    }
-
-    const ancestorCheck = spawnSync("git", ["merge-base", "--is-ancestor", remoteHead, localHead]);
-    if (ancestorCheck.status !== 0) {
-      // Replit platform rewrites commit history on merge, so histories regularly diverge.
-      console.log("Histories diverged (platform rewrites commits on merge). Force-pushing...");
-    }
-  } else {
-    console.log("Remote is empty or unreachable — doing initial push.");
-  }
-
+  // Always force-push — GitHub is a backup mirror of this workspace, and Replit's
+  // platform rewrites commit history on merge so histories regularly diverge.
+  // Skip fetch entirely to avoid writing local refs (blocked in Replit's sandbox).
   const pushArgs = [
     "push",
     "--no-verify", // REQUIRED: skips the pre-push LFS hook (stale 3.2 GB LFS objects must not upload)
-    "--force",     // Always mirror: safe since GitHub is a backup of this workspace
+    "--force",
     authedRemote,
     `${branch}:main`,
   ];
