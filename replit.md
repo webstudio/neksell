@@ -10,7 +10,7 @@ A full-stack multi-vendor marketplace platform where sellers can list products, 
 - `pnpm run build` — typecheck + build all packages
 - `pnpm --filter @workspace/api-spec run codegen` — regenerate API hooks and Zod schemas from the OpenAPI spec
 - `pnpm --filter @workspace/db run push` — push DB schema changes (dev only)
-- `pnpm --filter @workspace/scripts run push-github` — back up the repo to github.com/neksell/neksell (token from GitHub connector, LFS hook skipped, force-mirrors on divergence); also runs automatically (non-fatal) after every task merge via `scripts/post-merge.sh`
+- `pnpm --filter @workspace/scripts run push-github` — back up the repo to github.com/webstudio/neksell (token from `GITHUB_TOKEN` secret, LFS hook skipped, force-mirrors on divergence); also runs automatically (non-fatal) after every task merge via `scripts/post-merge.sh`
 - `pnpm --filter @workspace/scripts run backup-db` — pg_dump the database (custom format, `stripe` schema excluded) and upload to Object Storage under `.private/backups/db/`; keeps the 10 most recent. Add `-- --list` to list backups. Restore: `pg_restore --clean --if-exists --no-owner -d "$DATABASE_URL" <file>`. Dumps are never committed to git.
 - Required env: `DATABASE_URL` — Postgres connection string (auto-provisioned)
 

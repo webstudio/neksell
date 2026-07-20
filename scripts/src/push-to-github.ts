@@ -80,7 +80,7 @@ async function main(): Promise<void> {
 
   // Use authenticated URL directly — avoids relying on the 'origin' remote config
   // which may point to a stale/wrong URL in Replit's managed git environment.
-  const GITHUB_REPO = "github.com/neksell/neksell.git";
+  const GITHUB_REPO = "github.com/webstudio/neksell.git";
   console.log(`Syncing branch '${branch}' to ${GITHUB_REPO}...`);
 
   const token = await getGitHubToken();
@@ -88,40 +88,37 @@ async function main(): Promise<void> {
   // Build authenticated remote URL — token is passed via URL, never logged.
   const authedRemote = `https://x-access-token:${token}@${GITHUB_REPO}`;
 
-  // Fetch remote main to compare heads.
-  const fetchStatus = run("git", [
+  // Try to fetch remote main — if the repo is brand new (empty) this will fail, which is fine.
+  const fetchResult = spawnSync("git", [
     "fetch", authedRemote, "main:refs/remotes/github-push/main", "--no-tags",
-  ]);
-  if (fetchStatus !== 0) {
-    throw new Error(`git fetch failed with exit code ${fetchStatus}`);
+  ], { stdio: "inherit" });
+  const remoteExists = fetchResult.status === 0;
+
+  if (remoteExists) {
+    const localHead = runCapture("git", ["rev-parse", "HEAD"]);
+    const remoteHead = runCapture("git", ["rev-parse", "refs/remotes/github-push/main"]);
+
+    if (localHead === remoteHead) {
+      console.log("GitHub is already up to date. Nothing to push.");
+      return;
+    }
+
+    const ancestorCheck = spawnSync("git", ["merge-base", "--is-ancestor", remoteHead, localHead]);
+    if (ancestorCheck.status !== 0) {
+      // Replit platform rewrites commit history on merge, so histories regularly diverge.
+      console.log("Histories diverged (platform rewrites commits on merge). Force-pushing...");
+    }
+  } else {
+    console.log("Remote is empty or unreachable — doing initial push.");
   }
-
-  const localHead = runCapture("git", ["rev-parse", "HEAD"]);
-  const remoteHead = runCapture("git", ["rev-parse", "refs/remotes/github-push/main"]);
-
-  if (localHead === remoteHead) {
-    console.log("GitHub is already up to date. Nothing to push.");
-    return;
-  }
-
-  // Is the remote an ancestor of local HEAD? (fast-forward possible)
-  const ancestorCheck = spawnSync("git", ["merge-base", "--is-ancestor", remoteHead, localHead]);
-  const canFastForward = ancestorCheck.status === 0;
 
   const pushArgs = [
     "push",
     "--no-verify", // REQUIRED: skips the pre-push LFS hook (stale 3.2 GB LFS objects must not upload)
+    "--force",     // Always mirror: safe since GitHub is a backup of this workspace
+    authedRemote,
+    `${branch}:main`,
   ];
-
-  if (!canFastForward) {
-    // Replit's platform rewrites commit history when merging task work, so the
-    // local history regularly diverges from what was last pushed. GitHub is a
-    // backup mirror of this workspace, so overwrite it.
-    console.log("Histories diverged (platform rewrites commits on merge). Force-pushing...");
-    pushArgs.push("--force");
-  }
-
-  pushArgs.push(authedRemote, `${branch}:main`);
 
   const status = run("git", pushArgs);
   if (status !== 0) {
