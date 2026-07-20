@@ -31,9 +31,10 @@ export default function RegisterScreen() {
       { data: { name, email, password, role: "buyer" as any } },
       {
         onSuccess: (data) => {
+          const otp = (data as any).email_otp ?? "";
           router.replace({
             pathname: "/(auth)/verify-email",
-            params: { user_id: String(data.user.id), email },
+            params: { user_id: String(data.user.id), email, otp_code: otp },
           });
         },
         onError: (err: any) => {

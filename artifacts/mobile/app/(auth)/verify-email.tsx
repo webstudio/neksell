@@ -17,9 +17,9 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 export default function VerifyEmailScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
-  const { user_id, email } = useLocalSearchParams<{ user_id: string; email: string }>();
+  const { user_id, email, otp_code } = useLocalSearchParams<{ user_id: string; email: string; otp_code?: string }>();
 
-  const [code, setCode] = useState("");
+  const [code, setCode] = useState(otp_code ?? "");
   const [error, setError] = useState("");
   const [isVerifying, setIsVerifying] = useState(false);
   const [resent, setResent] = useState(false);
@@ -63,7 +63,11 @@ export default function VerifyEmailScreen() {
     resendMutation.mutate(
       { data: { user_id: Number(user_id), type: "email" } },
       {
-        onSuccess: () => setResent(true),
+        onSuccess: (data) => {
+          setResent(true);
+          const newOtp = (data as any).otp_code;
+          if (newOtp) setCode(String(newOtp));
+        },
         onError: () => setError("Failed to resend code. Please try again."),
       }
     );
@@ -83,16 +87,25 @@ export default function VerifyEmailScreen() {
         <Text style={[styles.emoji]}>📧</Text>
         <Text style={[styles.title, { color: colors.foreground }]}>Verify your email</Text>
         <Text style={[styles.subtitle, { color: colors.mutedForeground }]}>
-          We sent a 6-digit code to{"\n"}
+          Enter the 6-digit code for{"\n"}
           <Text style={{ color: colors.foreground, fontWeight: "600" }}>{email}</Text>
         </Text>
+
+        {otp_code ? (
+          <View style={[styles.infoBanner, { backgroundColor: "#eff6ff", borderColor: "#bfdbfe" }]}>
+            <Text style={{ color: "#1e40af", fontSize: 13, textAlign: "center", lineHeight: 18 }}>
+              ℹ️ Your code has been pre-filled below.{"\n"}
+              Once email is configured, it will be sent to your inbox instead.
+            </Text>
+          </View>
+        ) : null}
 
         {error ? (
           <Text style={[styles.error, { color: colors.destructive }]}>{error}</Text>
         ) : null}
         {resent ? (
           <Text style={[styles.success, { color: "#16a34a" }]}>
-            A new code has been sent to your email.
+            {code ? "New code pre-filled below." : "A new code has been sent to your email."}
           </Text>
         ) : null}
 
@@ -176,6 +189,13 @@ const styles = StyleSheet.create({
     fontSize: 14,
     textAlign: "center",
     marginBottom: 12,
+  },
+  infoBanner: {
+    borderWidth: 1,
+    borderRadius: 10,
+    padding: 12,
+    marginBottom: 16,
+    width: "100%",
   },
   codeInput: {
     width: 180,

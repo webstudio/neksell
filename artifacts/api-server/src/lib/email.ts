@@ -1,6 +1,10 @@
 /**
- * Email service — logs emails to the console in development.
- * To enable real sending, set SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS env vars.
+ * Email service.
+ *
+ * Priority order:
+ *  1. Resend (set RESEND_API_KEY + RESEND_FROM)
+ *  2. SMTP  (set SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS)
+ *  3. Console log (development fallback)
  */
 
 interface EmailOptions {
@@ -12,7 +16,7 @@ interface EmailOptions {
 function logEmail(opts: EmailOptions) {
   const border = "═".repeat(60);
   console.log(`\n╔${border}╗`);
-  console.log(`║  📧 EMAIL (dev mode — not actually sent)              ║`);
+  console.log(`║  📧 EMAIL (no email provider configured — not sent)   ║`);
   console.log(`╠${border}╣`);
   console.log(`║  To:      ${opts.to.padEnd(49)}║`);
   console.log(`║  Subject: ${opts.subject.slice(0, 49).padEnd(49)}║`);
@@ -23,15 +27,33 @@ function logEmail(opts: EmailOptions) {
   console.log(`╚${border}╝\n`);
 }
 
-export async function sendEmail(opts: EmailOptions): Promise<void> {
-  const hasSmtp =
-    process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS;
-
-  if (!hasSmtp) {
-    logEmail(opts);
-    return;
+async function sendViaResend(opts: EmailOptions): Promise<boolean> {
+  const apiKey = process.env.RESEND_API_KEY;
+  if (!apiKey) return false;
+  try {
+    const { Resend } = await import("resend");
+    const resend = new Resend(apiKey);
+    const from = process.env.RESEND_FROM ?? "NekSell <noreply@neksell.com>";
+    const { error } = await resend.emails.send({
+      from,
+      to: opts.to,
+      subject: opts.subject,
+      html: opts.html,
+    });
+    if (error) {
+      console.error("[email] Resend error:", error);
+      return false;
+    }
+    return true;
+  } catch (err) {
+    console.error("[email] Resend exception:", err);
+    return false;
   }
+}
 
+async function sendViaSmtp(opts: EmailOptions): Promise<boolean> {
+  const hasSmtp = process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS;
+  if (!hasSmtp) return false;
   try {
     const nodemailer = await import("nodemailer");
     const transporter = nodemailer.default.createTransport({
@@ -46,9 +68,17 @@ export async function sendEmail(opts: EmailOptions): Promise<void> {
       subject: opts.subject,
       html: opts.html,
     });
-  } catch {
-    logEmail(opts);
+    return true;
+  } catch (err) {
+    console.error("[email] SMTP error:", err);
+    return false;
   }
+}
+
+export async function sendEmail(opts: EmailOptions): Promise<void> {
+  if (await sendViaResend(opts)) return;
+  if (await sendViaSmtp(opts)) return;
+  logEmail(opts);
 }
 
 /* ── Email templates ─────────────────────────────────────── */
