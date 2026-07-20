@@ -32,3 +32,4 @@ export * from "./blog-posts";
 export * from "./seller-memberships";
 export * from "./exchange-rates";
 export * from "./b2b";
+export * from "./newsletter";

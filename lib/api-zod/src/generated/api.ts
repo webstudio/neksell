@@ -2115,6 +2115,43 @@ export const AdminGetStatsResponse = zod.object({
 
 
 /**
+ * @summary Subscribe to newsletter
+ */
+export const NewsletterSubscribeBody = zod.object({
+  "email": zod.email()
+})
+
+export const NewsletterSubscribeResponse = zod.object({
+  "message": zod.string()
+})
+
+
+/**
+ * @summary Unsubscribe from newsletter
+ */
+export const NewsletterUnsubscribeBody = zod.object({
+  "email": zod.email()
+})
+
+export const NewsletterUnsubscribeResponse = zod.object({
+  "message": zod.string()
+})
+
+
+/**
+ * @summary List newsletter subscribers
+ */
+export const AdminListNewsletterSubscribersResponseItem = zod.object({
+  "id": zod.number(),
+  "email": zod.string(),
+  "active": zod.boolean(),
+  "subscribed_at": zod.coerce.date(),
+  "unsubscribed_at": zod.coerce.date().nullish()
+})
+export const AdminListNewsletterSubscribersResponse = zod.array(AdminListNewsletterSubscribersResponseItem)
+
+
+/**
  * @summary List active membership plans
  */
 export const ListMembershipPlansResponseItem = zod.object({

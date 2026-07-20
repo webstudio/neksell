@@ -69,6 +69,9 @@ import type {
   MembershipPlan,
   MembershipStatus,
   MessageResponse,
+  NewsletterSubscribe409,
+  NewsletterSubscribeInput,
+  NewsletterSubscriber,
   Order,
   OrderInput,
   OrderListResponse,
@@ -6713,6 +6716,225 @@ export function useAdminGetStats<TData = Awaited<ReturnType<typeof adminGetStats
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
 
   const queryOptions = getAdminGetStatsQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getNewsletterSubscribeUrl = () => {
+
+
+
+
+  return `/api/newsletter/subscribe`
+}
+
+/**
+ * @summary Subscribe to newsletter
+ */
+export const newsletterSubscribe = async (newsletterSubscribeInput: NewsletterSubscribeInput, options?: RequestInit): Promise<MessageResponse> => {
+
+  return customFetch<MessageResponse>(getNewsletterSubscribeUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(newsletterSubscribeInput)
+  }
+);}
+
+
+
+
+
+export const getNewsletterSubscribeMutationOptions = <TError = ErrorType<NewsletterSubscribe409>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof newsletterSubscribe>>, TError,{data: BodyType<NewsletterSubscribeInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof newsletterSubscribe>>, TError,{data: BodyType<NewsletterSubscribeInput>}, TContext> => {
+
+const mutationKey = ['newsletterSubscribe'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof newsletterSubscribe>>, {data: BodyType<NewsletterSubscribeInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  newsletterSubscribe(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type NewsletterSubscribeMutationResult = NonNullable<Awaited<ReturnType<typeof newsletterSubscribe>>>
+    export type NewsletterSubscribeMutationBody = BodyType<NewsletterSubscribeInput>
+    export type NewsletterSubscribeMutationError = ErrorType<NewsletterSubscribe409>
+
+    /**
+ * @summary Subscribe to newsletter
+ */
+export const useNewsletterSubscribe = <TError = ErrorType<NewsletterSubscribe409>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof newsletterSubscribe>>, TError,{data: BodyType<NewsletterSubscribeInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof newsletterSubscribe>>,
+        TError,
+        {data: BodyType<NewsletterSubscribeInput>},
+        TContext
+      > => {
+      return useMutation(getNewsletterSubscribeMutationOptions(options));
+    }
+
+export const getNewsletterUnsubscribeUrl = () => {
+
+
+
+
+  return `/api/newsletter/unsubscribe`
+}
+
+/**
+ * @summary Unsubscribe from newsletter
+ */
+export const newsletterUnsubscribe = async (newsletterSubscribeInput: NewsletterSubscribeInput, options?: RequestInit): Promise<MessageResponse> => {
+
+  return customFetch<MessageResponse>(getNewsletterUnsubscribeUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(newsletterSubscribeInput)
+  }
+);}
+
+
+
+
+
+export const getNewsletterUnsubscribeMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof newsletterUnsubscribe>>, TError,{data: BodyType<NewsletterSubscribeInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof newsletterUnsubscribe>>, TError,{data: BodyType<NewsletterSubscribeInput>}, TContext> => {
+
+const mutationKey = ['newsletterUnsubscribe'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof newsletterUnsubscribe>>, {data: BodyType<NewsletterSubscribeInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  newsletterUnsubscribe(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type NewsletterUnsubscribeMutationResult = NonNullable<Awaited<ReturnType<typeof newsletterUnsubscribe>>>
+    export type NewsletterUnsubscribeMutationBody = BodyType<NewsletterSubscribeInput>
+    export type NewsletterUnsubscribeMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Unsubscribe from newsletter
+ */
+export const useNewsletterUnsubscribe = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof newsletterUnsubscribe>>, TError,{data: BodyType<NewsletterSubscribeInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof newsletterUnsubscribe>>,
+        TError,
+        {data: BodyType<NewsletterSubscribeInput>},
+        TContext
+      > => {
+      return useMutation(getNewsletterUnsubscribeMutationOptions(options));
+    }
+
+export const getAdminListNewsletterSubscribersUrl = () => {
+
+
+
+
+  return `/api/admin/newsletter-subscribers`
+}
+
+/**
+ * @summary List newsletter subscribers
+ */
+export const adminListNewsletterSubscribers = async ( options?: RequestInit): Promise<NewsletterSubscriber[]> => {
+
+  return customFetch<NewsletterSubscriber[]>(getAdminListNewsletterSubscribersUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getAdminListNewsletterSubscribersQueryKey = () => {
+    return [
+    `/api/admin/newsletter-subscribers`
+    ] as const;
+    }
+
+
+export const getAdminListNewsletterSubscribersQueryOptions = <TData = Awaited<ReturnType<typeof adminListNewsletterSubscribers>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof adminListNewsletterSubscribers>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getAdminListNewsletterSubscribersQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof adminListNewsletterSubscribers>>> = ({ signal }) => adminListNewsletterSubscribers({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof adminListNewsletterSubscribers>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type AdminListNewsletterSubscribersQueryResult = NonNullable<Awaited<ReturnType<typeof adminListNewsletterSubscribers>>>
+export type AdminListNewsletterSubscribersQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary List newsletter subscribers
+ */
+
+export function useAdminListNewsletterSubscribers<TData = Awaited<ReturnType<typeof adminListNewsletterSubscribers>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof adminListNewsletterSubscribers>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getAdminListNewsletterSubscribersQueryOptions(options)
 
   const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
 

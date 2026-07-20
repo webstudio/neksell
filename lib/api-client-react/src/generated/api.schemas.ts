@@ -976,6 +976,19 @@ export interface CheckoutSessionResponse {
   url: string;
 }
 
+export interface NewsletterSubscribeInput {
+  email: string;
+}
+
+export interface NewsletterSubscriber {
+  id: number;
+  email: string;
+  active: boolean;
+  subscribed_at: string;
+  /** @nullable */
+  unsubscribed_at?: string | null;
+}
+
 export type ListProductsParams = {
 page?: number;
 limit?: number;
@@ -1043,5 +1056,9 @@ limit?: number;
 export type AdminListAffiliates200 = {
   affiliates: AdminAffiliate[];
   total: number;
+};
+
+export type NewsletterSubscribe409 = {
+  error: string;
 };
 

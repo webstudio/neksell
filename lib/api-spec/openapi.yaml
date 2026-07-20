@@ -1636,6 +1636,71 @@ paths:
               schema:
                 $ref: "#/components/schemas/AdminStats"
 
+  # ── Newsletter ───────────────────────────────────────────────────────────────
+  /newsletter/subscribe:
+    post:
+      operationId: newsletterSubscribe
+      tags: [newsletter]
+      summary: Subscribe to newsletter
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NewsletterSubscribeInput"
+      responses:
+        "200":
+          description: Subscribed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+        "409":
+          description: Already subscribed
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [error]
+                properties:
+                  error: { type: string }
+
+  /newsletter/unsubscribe:
+    post:
+      operationId: newsletterUnsubscribe
+      tags: [newsletter]
+      summary: Unsubscribe from newsletter
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NewsletterSubscribeInput"
+      responses:
+        "200":
+          description: Unsubscribed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  /admin/newsletter-subscribers:
+    get:
+      operationId: adminListNewsletterSubscribers
+      tags: [admin]
+      summary: List newsletter subscribers
+      security:
+        - sessionAuth: []
+      responses:
+        "200":
+          description: List of subscribers
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/NewsletterSubscriber"
+
   /membership/plans:
     get:
       operationId: listMembershipPlans
@@ -2663,3 +2728,19 @@ components:
       required: [url]
       properties:
         url: { type: string }
+
+    NewsletterSubscribeInput:
+      type: object
+      required: [email]
+      properties:
+        email: { type: string, format: email }
+
+    NewsletterSubscriber:
+      type: object
+      required: [id, email, active, subscribed_at]
+      properties:
+        id: { type: integer }
+        email: { type: string }
+        active: { type: boolean }
+        subscribed_at: { type: string, format: date-time }
+        unsubscribed_at: { type: ["string", "null"], format: date-time }

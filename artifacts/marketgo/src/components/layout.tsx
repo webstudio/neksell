@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link, useLocation } from "wouter";
 import { ShoppingCart, User, Search, ChevronDown, Globe } from "lucide-react";
 import { useAuth } from "../lib/auth";
-import { useGetCart, getGetCartQueryKey } from "@workspace/api-client-react";
+import { useGetCart, getGetCartQueryKey, useNewsletterSubscribe } from "@workspace/api-client-react";
 import { useI18n, LANGUAGES, COUNTRY_LANGS, type LangCode } from "../lib/i18n";
 import { useCurrency } from "../lib/currency";
 import { useQuery } from "@tanstack/react-query";
@@ -21,6 +21,60 @@ function useBranding() {
     queryFn: () => fetch("/api/settings/branding").then((r) => r.json()),
     staleTime: 60_000,
   });
+}
+
+function NewsletterForm() {
+  const { t } = useI18n();
+  const [email, setEmail] = useState("");
+  const [status, setStatus] = useState<"idle" | "success" | "error" | "already">("idle");
+
+  const { mutate, isPending } = useNewsletterSubscribe({
+    mutation: {
+      onSuccess: () => { setStatus("success"); setEmail(""); },
+      onError: (err: unknown) => {
+        const code = (err as { response?: { status?: number } })?.response?.status;
+        setStatus(code === 409 ? "already" : "error");
+      },
+    },
+  });
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!email) return;
+    setStatus("idle");
+    mutate({ data: { email } });
+  };
+
+  return (
+    <form onSubmit={handleSubmit} className="flex flex-col w-full sm:w-auto gap-2">
+      <div className="flex gap-2">
+        <input
+          type="email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          placeholder={t("footer_email_ph")}
+          disabled={isPending}
+          className="flex-1 sm:w-64 px-4 py-2.5 rounded-lg text-sm text-gray-800 bg-white focus:outline-none focus:ring-2 focus:ring-white/50 disabled:opacity-60"
+        />
+        <button
+          type="submit"
+          disabled={isPending || !email}
+          className="px-5 py-2.5 bg-white text-orange-500 font-semibold text-sm rounded-lg hover:bg-orange-50 transition-colors shrink-0 disabled:opacity-60"
+        >
+          {isPending ? "..." : t("footer_subscribe")}
+        </button>
+      </div>
+      {status === "success" && (
+        <p className="text-white text-xs font-medium">✓ Thank you for subscribing!</p>
+      )}
+      {status === "already" && (
+        <p className="text-orange-100 text-xs">You're already subscribed.</p>
+      )}
+      {status === "error" && (
+        <p className="text-red-200 text-xs">Something went wrong. Please try again.</p>
+      )}
+    </form>
+  );
 }
 
 export const Layout = ({ children }: { children: React.ReactNode }) => {
@@ -333,22 +387,7 @@ export const Layout = ({ children }: { children: React.ReactNode }) => {
               <p className="text-white font-bold text-lg leading-tight">{t("footer_newsletter")}</p>
               <p className="text-orange-100 text-sm">{t("footer_newsletter_desc")}</p>
             </div>
-            <form
-              onSubmit={(e) => e.preventDefault()}
-              className="flex w-full sm:w-auto gap-2"
-            >
-              <input
-                type="email"
-                placeholder={t("footer_email_ph")}
-                className="flex-1 sm:w-64 px-4 py-2.5 rounded-lg text-sm text-gray-800 bg-white focus:outline-none focus:ring-2 focus:ring-white/50"
-              />
-              <button
-                type="submit"
-                className="px-5 py-2.5 bg-white text-orange-500 font-semibold text-sm rounded-lg hover:bg-orange-50 transition-colors shrink-0"
-              >
-                {t("footer_subscribe")}
-              </button>
-            </form>
+            <NewsletterForm />
           </div>
         </div>
 
