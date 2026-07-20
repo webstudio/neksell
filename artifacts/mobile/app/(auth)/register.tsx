@@ -1,7 +1,6 @@
 import React, { useState } from "react";
 import { View, Text, TextInput, Pressable, StyleSheet, ActivityIndicator } from "react-native";
 import { Link, router } from "expo-router";
-import { useAuth } from "@/lib/auth-context";
 import { useRegister } from "@workspace/api-client-react";
 import { useColors } from "@/hooks/useColors";
 import { KeyboardAwareScrollViewCompat } from "@/components/KeyboardAwareScrollViewCompat";
@@ -10,8 +9,6 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 export default function RegisterScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
-  const { signIn } = useAuth();
-  
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -25,16 +22,27 @@ export default function RegisterScreen() {
       setError("Please fill in all fields");
       return;
     }
+    if (password.length < 6) {
+      setError("Password must be at least 6 characters");
+      return;
+    }
 
     registerMutation.mutate(
       { data: { name, email, password, role: "buyer" as any } },
       {
-        onSuccess: async (data) => {
-          await signIn(data.token, data.user);
-          router.dismissAll();
+        onSuccess: (data) => {
+          router.replace({
+            pathname: "/(auth)/verify-email",
+            params: { user_id: String(data.user.id), email },
+          });
         },
-        onError: () => {
-          setError("Failed to create account. Email may be in use.");
+        onError: (err: any) => {
+          const msg = err?.response?.data?.error ?? err?.message ?? "";
+          if (msg.toLowerCase().includes("already registered") || msg.toLowerCase().includes("in use")) {
+            setError("An account with this email already exists.");
+          } else {
+            setError(msg || "Failed to create account. Please try again.");
+          }
         },
       }
     );

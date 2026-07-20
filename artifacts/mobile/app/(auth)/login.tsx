@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { View, Text, TextInput, Pressable, StyleSheet, ActivityIndicator } from "react-native";
-import { Link, router } from "expo-router";
+import { Link, router, useLocalSearchParams } from "expo-router";
 import { useAuth } from "@/lib/auth-context";
 import { useLogin } from "@workspace/api-client-react";
 import { useColors } from "@/hooks/useColors";
@@ -11,15 +11,18 @@ export default function LoginScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
   const { signIn } = useAuth();
-  
+  const { verified } = useLocalSearchParams<{ verified?: string }>();
+
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
+  const [unverifiedUserId, setUnverifiedUserId] = useState<string | null>(null);
 
   const loginMutation = useLogin();
 
   const handleLogin = () => {
     setError("");
+    setUnverifiedUserId(null);
     if (!email || !password) {
       setError("Please fill in all fields");
       return;
@@ -32,8 +35,18 @@ export default function LoginScreen() {
           await signIn(data.token, data.user);
           router.dismissAll();
         },
-        onError: () => {
-          setError("Invalid email or password");
+        onError: (err: any) => {
+          const body = err?.response?.data ?? {};
+          const code = body?.code;
+          const userId = body?.user_id;
+          if (code === "EMAIL_UNVERIFIED") {
+            setUnverifiedUserId(String(userId ?? ""));
+            setError("Please verify your email before signing in.");
+          } else if (code === "PENDING_APPROVAL") {
+            setError("Your account is pending admin approval. You'll be notified once approved.");
+          } else {
+            setError("Invalid email or password. Please try again.");
+          }
         },
       }
     );
@@ -52,7 +65,31 @@ export default function LoginScreen() {
       <Text style={[styles.title, { color: colors.foreground }]}>Welcome Back</Text>
       <Text style={[styles.subtitle, { color: colors.mutedForeground }]}>Sign in to your account to continue</Text>
 
-      {error ? <Text style={[styles.error, { color: colors.destructive }]}>{error}</Text> : null}
+      {verified === "1" ? (
+        <View style={[styles.successBanner, { backgroundColor: "#dcfce7", borderColor: "#86efac" }]}>
+          <Text style={{ color: "#166534", fontSize: 14 }}>
+            ✅ Email verified! Your account is pending admin approval — you'll be notified once it's activated.
+          </Text>
+        </View>
+      ) : null}
+
+      {error ? (
+        <View>
+          <Text style={[styles.error, { color: colors.destructive }]}>{error}</Text>
+          {unverifiedUserId ? (
+            <Pressable
+              onPress={() =>
+                router.push({
+                  pathname: "/(auth)/verify-email",
+                  params: { user_id: unverifiedUserId, email },
+                })
+              }
+            >
+              <Text style={[styles.link, { color: colors.primary }]}>Tap here to verify your email →</Text>
+            </Pressable>
+          ) : null}
+        </View>
+      ) : null}
 
       <TextInput
         style={[
@@ -113,9 +150,21 @@ const styles = StyleSheet.create({
     fontSize: 16,
     marginBottom: 32,
   },
-  error: {
+  successBanner: {
+    borderWidth: 1,
+    borderRadius: 10,
+    padding: 12,
     marginBottom: 16,
+  },
+  error: {
+    marginBottom: 8,
     fontSize: 14,
+  },
+  link: {
+    fontSize: 13,
+    fontWeight: "600",
+    marginBottom: 12,
+    textDecorationLine: "underline",
   },
   input: {
     height: 52,
