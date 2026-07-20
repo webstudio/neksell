@@ -31,6 +31,8 @@ export const productsTable = pgTable("products", {
   videoEmbedCode: text("video_embed_code"),
   isB2b: boolean("is_b2b").notNull().default(false),
   moq: integer("moq"),
+  affiliateEnabled: boolean("affiliate_enabled").notNull().default(false),
+  affiliateCommissionRate: real("affiliate_commission_rate"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });

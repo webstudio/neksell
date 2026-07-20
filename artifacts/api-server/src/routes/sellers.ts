@@ -158,22 +158,26 @@ router.get("/seller/profile", requireAuth, async (req: AuthRequest, res): Promis
   res.json(mapSeller(seller));
 });
 
-/* ── Affiliate commission rate ── */
+/* ── Affiliate program settings ── */
 router.get("/seller/affiliate-commission", requireAuth, async (req: AuthRequest, res): Promise<void> => {
   const [seller] = await db.select().from(sellersTable).where(eq(sellersTable.userId, req.user!.id));
   if (!seller) { res.status(404).json({ error: "Seller profile not found" }); return; }
-  res.json({ commission_rate: seller.affiliateCommissionRate });
+  res.json({ commission_rate: seller.affiliateCommissionRate, affiliate_enabled: seller.affiliateEnabled });
 });
 
 router.put("/seller/affiliate-commission", requireAuth, async (req: AuthRequest, res): Promise<void> => {
-  const { commission_rate } = req.body;
-  if (commission_rate === undefined || typeof commission_rate !== "number" || commission_rate < 0 || commission_rate > 100) {
+  const { commission_rate, affiliate_enabled } = req.body;
+  if (commission_rate !== undefined && (typeof commission_rate !== "number" || commission_rate < 0 || commission_rate > 100)) {
     res.status(400).json({ error: "commission_rate must be a number between 0 and 100" }); return;
   }
   const [seller] = await db.select().from(sellersTable).where(eq(sellersTable.userId, req.user!.id));
   if (!seller) { res.status(404).json({ error: "Seller profile not found" }); return; }
-  await db.update(sellersTable).set({ affiliateCommissionRate: commission_rate }).where(eq(sellersTable.userId, req.user!.id));
-  res.json({ commission_rate });
+  const updates: Record<string, unknown> = {};
+  if (commission_rate !== undefined) updates.affiliateCommissionRate = commission_rate;
+  if (affiliate_enabled !== undefined) updates.affiliateEnabled = affiliate_enabled;
+  await db.update(sellersTable).set(updates).where(eq(sellersTable.userId, req.user!.id));
+  const updated = { commission_rate: commission_rate ?? seller.affiliateCommissionRate, affiliate_enabled: affiliate_enabled ?? seller.affiliateEnabled };
+  res.json(updated);
 });
 
 /* ── Seller portal: own products (all statuses) ── */

@@ -1579,6 +1579,78 @@ export const CreateAdCampaignResponse = zod.object({
 
 
 /**
+ * @summary Browse products with active affiliate programs
+ */
+export const getAffiliateMarketplaceQueryLimitDefault = 48;
+export const getAffiliateMarketplaceQueryOffsetDefault = 0;
+
+export const GetAffiliateMarketplaceQueryParams = zod.object({
+  "limit": zod.coerce.number().default(getAffiliateMarketplaceQueryLimitDefault),
+  "offset": zod.coerce.number().default(getAffiliateMarketplaceQueryOffsetDefault),
+  "seller_id": zod.coerce.number().optional()
+})
+
+export const GetAffiliateMarketplaceResponseItem = zod.object({
+  "id": zod.number(),
+  "title": zod.string(),
+  "price": zod.number(),
+  "original_price": zod.number().nullish(),
+  "currency": zod.string(),
+  "thumbnail_url": zod.string().nullish(),
+  "images": zod.array(zod.string()).optional(),
+  "rating": zod.number().optional(),
+  "review_count": zod.number().optional(),
+  "sales_count": zod.number().optional(),
+  "commission_rate": zod.number(),
+  "affiliate_enabled": zod.boolean(),
+  "seller": zod.object({
+  "id": zod.number(),
+  "name": zod.string(),
+  "logo_url": zod.string().nullish(),
+  "commission_rate": zod.number()
+}),
+  "category": zod.union([zod.object({
+  "id": zod.number(),
+  "name": zod.string()
+}),zod.null()]).optional()
+})
+export const GetAffiliateMarketplaceResponse = zod.array(GetAffiliateMarketplaceResponseItem)
+
+
+/**
+ * @summary List sellers with active affiliate programs
+ */
+export const GetAffiliateMarketplaceSellersResponseItem = zod.object({
+  "id": zod.number(),
+  "name": zod.string(),
+  "logo_url": zod.string().nullish(),
+  "commission_rate": zod.number(),
+  "total_products": zod.number(),
+  "rating": zod.number()
+})
+export const GetAffiliateMarketplaceSellersResponse = zod.array(GetAffiliateMarketplaceSellersResponseItem)
+
+
+/**
+ * @summary Update per-product affiliate settings (seller only)
+ */
+export const UpdateProductAffiliateSettingsParams = zod.object({
+  "productId": zod.coerce.number()
+})
+
+export const UpdateProductAffiliateSettingsBody = zod.object({
+  "affiliate_enabled": zod.boolean().optional(),
+  "commission_rate": zod.number().nullish()
+})
+
+export const UpdateProductAffiliateSettingsResponse = zod.object({
+  "ok": zod.boolean(),
+  "affiliate_enabled": zod.boolean(),
+  "commission_rate": zod.number().nullish()
+})
+
+
+/**
  * @summary Get my affiliate profile
  */
 export const GetMyAffiliateResponse = zod.object({
@@ -1739,7 +1811,8 @@ export const CreateAffiliateBannerResponse = zod.object({
  * @summary Get my affiliate commission rate
  */
 export const GetSellerAffiliateCommissionResponse = zod.object({
-  "commission_rate": zod.number()
+  "commission_rate": zod.number(),
+  "affiliate_enabled": zod.boolean()
 })
 
 
@@ -1747,11 +1820,13 @@ export const GetSellerAffiliateCommissionResponse = zod.object({
  * @summary Update my affiliate commission rate
  */
 export const UpdateSellerAffiliateCommissionBody = zod.object({
-  "commission_rate": zod.number()
+  "commission_rate": zod.number(),
+  "affiliate_enabled": zod.boolean()
 })
 
 export const UpdateSellerAffiliateCommissionResponse = zod.object({
-  "commission_rate": zod.number()
+  "commission_rate": zod.number(),
+  "affiliate_enabled": zod.boolean()
 })
 
 

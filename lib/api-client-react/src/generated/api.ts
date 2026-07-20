@@ -41,6 +41,8 @@ import type {
   AffiliateEarning,
   AffiliateLink,
   AffiliateLinkInput,
+  AffiliateMarketplaceProduct,
+  AffiliateMarketplaceSeller,
   AffiliateTrackInput,
   AffiliateVendorEarning,
   AuthResponse,
@@ -59,6 +61,7 @@ import type {
   CategoryInput,
   CheckoutSessionResponse,
   DashboardSummary,
+  GetAffiliateMarketplaceParams,
   HealthStatus,
   ListB2bVendorsParams,
   ListOrdersParams,
@@ -78,6 +81,8 @@ import type {
   OrderStatusUpdate,
   OtpSentResponse,
   Product,
+  ProductAffiliateSettingsInput,
+  ProductAffiliateSettingsResult,
   ProductDetail,
   ProductInput,
   ProductListResponse,
@@ -4852,6 +4857,239 @@ export const useCreateAdCampaign = <TError = ErrorType<unknown>,
         TContext
       > => {
       return useMutation(getCreateAdCampaignMutationOptions(options));
+    }
+
+export const getGetAffiliateMarketplaceUrl = (params?: GetAffiliateMarketplaceParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/affiliates/marketplace?${stringifiedParams}` : `/api/affiliates/marketplace`
+}
+
+/**
+ * @summary Browse products with active affiliate programs
+ */
+export const getAffiliateMarketplace = async (params?: GetAffiliateMarketplaceParams, options?: RequestInit): Promise<AffiliateMarketplaceProduct[]> => {
+
+  return customFetch<AffiliateMarketplaceProduct[]>(getGetAffiliateMarketplaceUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetAffiliateMarketplaceQueryKey = (params?: GetAffiliateMarketplaceParams,) => {
+    return [
+    `/api/affiliates/marketplace`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetAffiliateMarketplaceQueryOptions = <TData = Awaited<ReturnType<typeof getAffiliateMarketplace>>, TError = ErrorType<unknown>>(params?: GetAffiliateMarketplaceParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAffiliateMarketplace>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetAffiliateMarketplaceQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAffiliateMarketplace>>> = ({ signal }) => getAffiliateMarketplace(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAffiliateMarketplace>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetAffiliateMarketplaceQueryResult = NonNullable<Awaited<ReturnType<typeof getAffiliateMarketplace>>>
+export type GetAffiliateMarketplaceQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary Browse products with active affiliate programs
+ */
+
+export function useGetAffiliateMarketplace<TData = Awaited<ReturnType<typeof getAffiliateMarketplace>>, TError = ErrorType<unknown>>(
+ params?: GetAffiliateMarketplaceParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAffiliateMarketplace>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetAffiliateMarketplaceQueryOptions(params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetAffiliateMarketplaceSellersUrl = () => {
+
+
+
+
+  return `/api/affiliates/marketplace/sellers`
+}
+
+/**
+ * @summary List sellers with active affiliate programs
+ */
+export const getAffiliateMarketplaceSellers = async ( options?: RequestInit): Promise<AffiliateMarketplaceSeller[]> => {
+
+  return customFetch<AffiliateMarketplaceSeller[]>(getGetAffiliateMarketplaceSellersUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetAffiliateMarketplaceSellersQueryKey = () => {
+    return [
+    `/api/affiliates/marketplace/sellers`
+    ] as const;
+    }
+
+
+export const getGetAffiliateMarketplaceSellersQueryOptions = <TData = Awaited<ReturnType<typeof getAffiliateMarketplaceSellers>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAffiliateMarketplaceSellers>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetAffiliateMarketplaceSellersQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAffiliateMarketplaceSellers>>> = ({ signal }) => getAffiliateMarketplaceSellers({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAffiliateMarketplaceSellers>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetAffiliateMarketplaceSellersQueryResult = NonNullable<Awaited<ReturnType<typeof getAffiliateMarketplaceSellers>>>
+export type GetAffiliateMarketplaceSellersQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary List sellers with active affiliate programs
+ */
+
+export function useGetAffiliateMarketplaceSellers<TData = Awaited<ReturnType<typeof getAffiliateMarketplaceSellers>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAffiliateMarketplaceSellers>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetAffiliateMarketplaceSellersQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getUpdateProductAffiliateSettingsUrl = (productId: number,) => {
+
+
+
+
+  return `/api/affiliates/product/${productId}/settings`
+}
+
+/**
+ * @summary Update per-product affiliate settings (seller only)
+ */
+export const updateProductAffiliateSettings = async (productId: number,
+    productAffiliateSettingsInput: ProductAffiliateSettingsInput, options?: RequestInit): Promise<ProductAffiliateSettingsResult> => {
+
+  return customFetch<ProductAffiliateSettingsResult>(getUpdateProductAffiliateSettingsUrl(productId),
+  {
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(productAffiliateSettingsInput)
+  }
+);}
+
+
+
+
+
+export const getUpdateProductAffiliateSettingsMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateProductAffiliateSettings>>, TError,{productId: number;data: BodyType<ProductAffiliateSettingsInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateProductAffiliateSettings>>, TError,{productId: number;data: BodyType<ProductAffiliateSettingsInput>}, TContext> => {
+
+const mutationKey = ['updateProductAffiliateSettings'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateProductAffiliateSettings>>, {productId: number;data: BodyType<ProductAffiliateSettingsInput>}> = (props) => {
+          const {productId,data} = props ?? {};
+
+          return  updateProductAffiliateSettings(productId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateProductAffiliateSettingsMutationResult = NonNullable<Awaited<ReturnType<typeof updateProductAffiliateSettings>>>
+    export type UpdateProductAffiliateSettingsMutationBody = BodyType<ProductAffiliateSettingsInput>
+    export type UpdateProductAffiliateSettingsMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Update per-product affiliate settings (seller only)
+ */
+export const useUpdateProductAffiliateSettings = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateProductAffiliateSettings>>, TError,{productId: number;data: BodyType<ProductAffiliateSettingsInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof updateProductAffiliateSettings>>,
+        TError,
+        {productId: number;data: BodyType<ProductAffiliateSettingsInput>},
+        TContext
+      > => {
+      return useMutation(getUpdateProductAffiliateSettingsMutationOptions(options));
     }
 
 export const getGetMyAffiliateUrl = () => {

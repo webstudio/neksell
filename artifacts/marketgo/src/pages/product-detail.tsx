@@ -1,6 +1,6 @@
 import { useRoute, Link, useLocation } from "wouter";
 import { useGetProduct, getGetProductQueryKey, useAddToCart, useAddToWishlist, getGetCartQueryKey } from "@workspace/api-client-react";
-import { Store, Star, BadgeCheck, ThumbsUp, Send, PlayCircle, ChevronLeft, ChevronRight, Heart, Share2, Minus, Plus, Tag, ChevronDown, Check } from "lucide-react";
+import { Store, Star, BadgeCheck, ThumbsUp, Send, PlayCircle, ChevronLeft, ChevronRight, Heart, Share2, Minus, Plus, Tag, ChevronDown, Check, Percent } from "lucide-react";
 import { useAuth } from "../lib/auth";
 import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
@@ -641,6 +641,12 @@ export default function ProductDetail() {
             </div>
             {(product as any).unit && (
               <span className="text-xs text-gray-400 mt-0.5 block">per {(product as any).unit}</span>
+            )}
+            {(product as any).affiliate_enabled && (product as any).affiliate_commission_rate != null && (
+              <div className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-green-50 border border-green-200 px-2.5 py-0.5 text-xs font-medium text-green-700" data-testid="badge-affiliate-commission">
+                <Percent className="h-3 w-3" />
+                {(product as any).affiliate_commission_rate}% affiliate commission available
+              </div>
             )}
           </div>
 

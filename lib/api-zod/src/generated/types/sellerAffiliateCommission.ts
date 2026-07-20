@@ -8,4 +8,5 @@
 
 export interface SellerAffiliateCommission {
   commission_rate: number;
+  affiliate_enabled: boolean;
 }

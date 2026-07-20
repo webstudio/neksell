@@ -1,6 +1,6 @@
 import { Router } from "express";
-import { db, affiliatesTable, affiliateLinksTable, affiliateEarningsTable, affiliateBannersTable, sellersTable, productsTable } from "@workspace/db";
-import { eq, sql, and } from "drizzle-orm";
+import { db, affiliatesTable, affiliateLinksTable, affiliateEarningsTable, affiliateBannersTable, sellersTable, productsTable, categoriesTable } from "@workspace/db";
+import { eq, sql, and, or } from "drizzle-orm";
 import { requireAuth, type AuthRequest } from "../middlewares/auth";
 import crypto from "crypto";
 
@@ -130,6 +130,111 @@ router.post("/affiliates/links", requireAuth, async (req: AuthRequest, res): Pro
     earned: link.earned,
     created_at: link.createdAt,
   });
+});
+
+/* ── Affiliate marketplace: products with active affiliate programs ── */
+router.get("/affiliates/marketplace", async (req, res): Promise<void> => {
+  const limit = Math.min(parseInt(String(req.query.limit ?? 48), 10), 100);
+  const offset = Math.max(parseInt(String(req.query.offset ?? 0), 10), 0);
+  const sellerId = req.query.seller_id ? parseInt(String(req.query.seller_id), 10) : null;
+
+  // Products are eligible if:
+  // 1. The product itself has affiliate_enabled = true, OR
+  // 2. The seller has affiliate_enabled = true (applies to all their products)
+  const rows = await db
+    .select({
+      product: productsTable,
+      seller: {
+        id: sellersTable.id,
+        businessName: sellersTable.businessName,
+        logoUrl: sellersTable.logoUrl,
+        affiliateEnabled: sellersTable.affiliateEnabled,
+        affiliateCommissionRate: sellersTable.affiliateCommissionRate,
+      },
+      category: { id: categoriesTable.id, name: categoriesTable.name },
+    })
+    .from(productsTable)
+    .innerJoin(sellersTable, eq(productsTable.sellerId, sellersTable.id))
+    .leftJoin(categoriesTable, eq(productsTable.categoryId, categoriesTable.id))
+    .where(and(
+      eq(productsTable.status, "active"),
+      sellerId ? eq(productsTable.sellerId, sellerId) : undefined,
+      or(
+        eq(productsTable.affiliateEnabled, true),
+        eq(sellersTable.affiliateEnabled, true),
+      ),
+    ))
+    .limit(limit)
+    .offset(offset);
+
+  res.json(rows.map(({ product, seller, category }) => {
+    // Product-level rate takes precedence over seller rate
+    const commissionRate = product.affiliateCommissionRate ?? seller.affiliateCommissionRate;
+    return {
+      id: product.id,
+      title: product.title,
+      price: product.price,
+      original_price: product.originalPrice,
+      currency: product.currency,
+      thumbnail_url: product.thumbnailUrl,
+      images: product.images,
+      rating: product.rating,
+      review_count: product.reviewCount,
+      sales_count: product.salesCount,
+      commission_rate: commissionRate,
+      affiliate_enabled: product.affiliateEnabled || seller.affiliateEnabled,
+      seller: {
+        id: seller.id,
+        name: seller.businessName,
+        logo_url: seller.logoUrl,
+        commission_rate: seller.affiliateCommissionRate,
+      },
+      category: category ? { id: category.id, name: category.name } : null,
+    };
+  }));
+});
+
+/* ── Affiliate marketplace: sellers with active affiliate programs ── */
+router.get("/affiliates/marketplace/sellers", async (_req, res): Promise<void> => {
+  const sellers = await db
+    .select({
+      id: sellersTable.id,
+      businessName: sellersTable.businessName,
+      logoUrl: sellersTable.logoUrl,
+      affiliateCommissionRate: sellersTable.affiliateCommissionRate,
+      totalProducts: sellersTable.totalProducts,
+      rating: sellersTable.rating,
+    })
+    .from(sellersTable)
+    .where(and(eq(sellersTable.affiliateEnabled, true), eq(sellersTable.status, "active")));
+
+  res.json(sellers.map((s) => ({
+    id: s.id,
+    name: s.businessName,
+    logo_url: s.logoUrl,
+    commission_rate: s.affiliateCommissionRate,
+    total_products: s.totalProducts,
+    rating: s.rating,
+  })));
+});
+
+/* ── Update per-product affiliate settings (seller only) ── */
+router.put("/affiliates/product/:productId/settings", requireAuth, async (req: AuthRequest, res): Promise<void> => {
+  const productId = parseInt(String(req.params.productId), 10);
+  const { affiliate_enabled, commission_rate } = req.body as { affiliate_enabled?: boolean; commission_rate?: number | null };
+
+  const [seller] = await db.select().from(sellersTable).where(eq(sellersTable.userId, req.user!.id));
+  if (!seller) { res.status(403).json({ error: "Seller profile required" }); return; }
+
+  const [product] = await db.select().from(productsTable).where(and(eq(productsTable.id, productId), eq(productsTable.sellerId, seller.id)));
+  if (!product) { res.status(404).json({ error: "Product not found" }); return; }
+
+  const updates: Record<string, unknown> = {};
+  if (affiliate_enabled !== undefined) updates.affiliateEnabled = affiliate_enabled;
+  if (commission_rate !== undefined) updates.affiliateCommissionRate = commission_rate;
+
+  await db.update(productsTable).set(updates).where(eq(productsTable.id, productId));
+  res.json({ ok: true, affiliate_enabled: affiliate_enabled ?? product.affiliateEnabled, commission_rate: commission_rate ?? product.affiliateCommissionRate });
 });
 
 /* ── Public: track an impression or click against a referral code ── */

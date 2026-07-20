@@ -1157,6 +1157,72 @@ paths:
                 $ref: "#/components/schemas/AdCampaign"
 
   # ── Affiliates ──────────────────────────────────────────────────────────────
+  /affiliates/marketplace:
+    get:
+      operationId: getAffiliateMarketplace
+      tags: [affiliates]
+      summary: Browse products with active affiliate programs
+      security: []
+      parameters:
+        - name: limit
+          in: query
+          schema: { type: integer, default: 48 }
+        - name: offset
+          in: query
+          schema: { type: integer, default: 0 }
+        - name: seller_id
+          in: query
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Commissionable products
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AffiliateMarketplaceProduct"
+
+  /affiliates/marketplace/sellers:
+    get:
+      operationId: getAffiliateMarketplaceSellers
+      tags: [affiliates]
+      summary: List sellers with active affiliate programs
+      security: []
+      responses:
+        "200":
+          description: Sellers
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AffiliateMarketplaceSeller"
+
+  /affiliates/product/{productId}/settings:
+    put:
+      operationId: updateProductAffiliateSettings
+      tags: [affiliates]
+      summary: Update per-product affiliate settings (seller only)
+      parameters:
+        - name: productId
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProductAffiliateSettingsInput"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProductAffiliateSettingsResult"
+
   /affiliates/me:
     get:
       operationId: getMyAffiliate
@@ -2556,9 +2622,68 @@ components:
 
     SellerAffiliateCommission:
       type: object
-      required: [commission_rate]
+      required: [commission_rate, affiliate_enabled]
       properties:
         commission_rate: { type: number }
+        affiliate_enabled: { type: boolean }
+
+    AffiliateMarketplaceProduct:
+      type: object
+      required: [id, title, price, currency, commission_rate, affiliate_enabled, seller]
+      properties:
+        id: { type: integer }
+        title: { type: string }
+        price: { type: number }
+        original_price: { type: ["number", "null"] }
+        currency: { type: string }
+        thumbnail_url: { type: ["string", "null"] }
+        images: { type: array, items: { type: string } }
+        rating: { type: number }
+        review_count: { type: integer }
+        sales_count: { type: integer }
+        commission_rate: { type: number }
+        affiliate_enabled: { type: boolean }
+        seller:
+          type: object
+          required: [id, name, commission_rate]
+          properties:
+            id: { type: integer }
+            name: { type: string }
+            logo_url: { type: ["string", "null"] }
+            commission_rate: { type: number }
+        category:
+          oneOf:
+            - type: object
+              required: [id, name]
+              properties:
+                id: { type: integer }
+                name: { type: string }
+            - type: "null"
+
+    AffiliateMarketplaceSeller:
+      type: object
+      required: [id, name, commission_rate, total_products, rating]
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        logo_url: { type: ["string", "null"] }
+        commission_rate: { type: number }
+        total_products: { type: integer }
+        rating: { type: number }
+
+    ProductAffiliateSettingsInput:
+      type: object
+      properties:
+        affiliate_enabled: { type: boolean }
+        commission_rate: { type: ["number", "null"] }
+
+    ProductAffiliateSettingsResult:
+      type: object
+      required: [ok, affiliate_enabled]
+      properties:
+        ok: { type: boolean }
+        affiliate_enabled: { type: boolean }
+        commission_rate: { type: ["number", "null"] }
 
     # ── Support ───────────────────────────────────────────────────────────────
     SupportTicket:

@@ -25,6 +25,7 @@ export const sellersTable = pgTable("sellers", {
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   isFeatured: boolean("is_featured").notNull().default(false),
   affiliateCommissionRate: real("affiliate_commission_rate").notNull().default(10),
+  affiliateEnabled: boolean("affiliate_enabled").notNull().default(true),
   documents: jsonb("documents").notNull().default([]),
   documentsStatus: text("documents_status").notNull().default("not_submitted"),
   documentsRejectionReason: text("documents_rejection_reason"),

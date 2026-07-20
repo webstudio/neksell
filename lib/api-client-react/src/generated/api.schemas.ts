@@ -809,6 +809,62 @@ export interface AffiliateVendorEarning {
 
 export interface SellerAffiliateCommission {
   commission_rate: number;
+  affiliate_enabled: boolean;
+}
+
+export type AffiliateMarketplaceProductSeller = {
+  id: number;
+  name: string;
+  /** @nullable */
+  logo_url?: string | null;
+  commission_rate: number;
+};
+
+export type AffiliateMarketplaceProductCategory = {
+  id: number;
+  name: string;
+} | null;
+
+export interface AffiliateMarketplaceProduct {
+  id: number;
+  title: string;
+  price: number;
+  /** @nullable */
+  original_price?: number | null;
+  currency: string;
+  /** @nullable */
+  thumbnail_url?: string | null;
+  images?: string[];
+  rating?: number;
+  review_count?: number;
+  sales_count?: number;
+  commission_rate: number;
+  affiliate_enabled: boolean;
+  seller: AffiliateMarketplaceProductSeller;
+  category?: AffiliateMarketplaceProductCategory;
+}
+
+export interface AffiliateMarketplaceSeller {
+  id: number;
+  name: string;
+  /** @nullable */
+  logo_url?: string | null;
+  commission_rate: number;
+  total_products: number;
+  rating: number;
+}
+
+export interface ProductAffiliateSettingsInput {
+  affiliate_enabled?: boolean;
+  /** @nullable */
+  commission_rate?: number | null;
+}
+
+export interface ProductAffiliateSettingsResult {
+  ok: boolean;
+  affiliate_enabled: boolean;
+  /** @nullable */
+  commission_rate?: number | null;
 }
 
 export interface SupportTicket {
@@ -1030,6 +1086,12 @@ export type ListOrdersParams = {
 status?: string;
 page?: number;
 limit?: number;
+};
+
+export type GetAffiliateMarketplaceParams = {
+limit?: number;
+offset?: number;
+seller_id?: number;
 };
 
 export type TrackAffiliateLink200 = {

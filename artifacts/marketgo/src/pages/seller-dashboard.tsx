@@ -43,7 +43,7 @@ export default function SellerDashboard() {
       toast({ title: "Enter a value between 0 and 100", variant: "destructive" });
       return;
     }
-    updateCommission.mutate({ data: { commission_rate: rate } });
+    updateCommission.mutate({ data: { commission_rate: rate, affiliate_enabled: commissionData?.affiliate_enabled ?? true } });
   };
 
   return (
@@ -133,58 +133,91 @@ export default function SellerDashboard() {
         </Card>
       </div>
 
-      {/* Affiliate Commission Rate */}
+      {/* Affiliate Program Settings */}
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Percent className="h-4 w-4 text-orange-500" />
-            Affiliate Commission Rate
+            Affiliate Program
           </CardTitle>
         </CardHeader>
         <CardContent>
           <p className="text-sm text-muted-foreground mb-4">
-            Set the percentage affiliates earn on each sale made through their referral links for your products.
-            Affiliates can see this rate when generating links.
+            When enabled, affiliates can generate referral links for your products and earn a commission on each sale.
           </p>
           {commissionLoading ? (
             <Skeleton className="h-10 w-48" />
-          ) : editingRate ? (
-            <div className="flex items-end gap-3">
-              <div className="space-y-1.5">
-                <Label htmlFor="rate-input">Commission % (0–100)</Label>
-                <div className="flex items-center gap-2">
-                  <Input
-                    id="rate-input"
-                    type="number"
-                    min={0}
-                    max={100}
-                    step={0.5}
-                    value={rateInput}
-                    onChange={(e) => setRateInput(e.target.value)}
-                    className="w-28"
-                    data-testid="input-commission-rate"
-                  />
-                  <span className="text-muted-foreground">%</span>
-                </div>
-              </div>
-              <Button onClick={handleSaveRate} disabled={updateCommission.isPending} data-testid="button-save-rate">
-                {updateCommission.isPending ? "Saving…" : "Save"}
-              </Button>
-              <Button variant="ghost" onClick={() => setEditingRate(false)}>Cancel</Button>
-            </div>
           ) : (
-            <div className="flex items-center gap-4">
-              <div className="text-3xl font-bold text-orange-500">
-                {commissionData?.commission_rate ?? 10}%
+            <div className="space-y-4">
+              {/* Enable / Disable toggle */}
+              <div className="flex items-center justify-between rounded-lg border p-4">
+                <div>
+                  <p className="text-sm font-medium">Affiliate Program Enabled</p>
+                  <p className="text-xs text-muted-foreground mt-0.5">
+                    Allow affiliates to promote your products and earn commissions
+                  </p>
+                </div>
+                <button
+                  role="switch"
+                  aria-checked={commissionData?.affiliate_enabled ?? true}
+                  onClick={() => updateCommission.mutate({ data: { affiliate_enabled: !(commissionData?.affiliate_enabled ?? true), commission_rate: commissionData?.commission_rate ?? 10 } })}
+                  disabled={updateCommission.isPending}
+                  className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none ${
+                    (commissionData?.affiliate_enabled ?? true) ? "bg-orange-500" : "bg-gray-200"
+                  }`}
+                  data-testid="toggle-affiliate-enabled"
+                >
+                  <span
+                    className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
+                      (commissionData?.affiliate_enabled ?? true) ? "translate-x-6" : "translate-x-1"
+                    }`}
+                  />
+                </button>
               </div>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => { setRateInput(String(commissionData?.commission_rate ?? 10)); setEditingRate(true); }}
-                data-testid="button-edit-rate"
-              >
-                Edit Rate
-              </Button>
+
+              {/* Commission rate editor */}
+              {editingRate ? (
+                <div className="flex items-end gap-3">
+                  <div className="space-y-1.5">
+                    <Label htmlFor="rate-input">Commission % (0–100)</Label>
+                    <div className="flex items-center gap-2">
+                      <Input
+                        id="rate-input"
+                        type="number"
+                        min={0}
+                        max={100}
+                        step={0.5}
+                        value={rateInput}
+                        onChange={(e) => setRateInput(e.target.value)}
+                        className="w-28"
+                        data-testid="input-commission-rate"
+                      />
+                      <span className="text-muted-foreground">%</span>
+                    </div>
+                  </div>
+                  <Button onClick={handleSaveRate} disabled={updateCommission.isPending} data-testid="button-save-rate">
+                    {updateCommission.isPending ? "Saving…" : "Save"}
+                  </Button>
+                  <Button variant="ghost" onClick={() => setEditingRate(false)}>Cancel</Button>
+                </div>
+              ) : (
+                <div className="flex items-center gap-4">
+                  <div>
+                    <p className="text-xs text-muted-foreground mb-1">Default commission rate</p>
+                    <div className="text-3xl font-bold text-orange-500">
+                      {commissionData?.commission_rate ?? 10}%
+                    </div>
+                  </div>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => { setRateInput(String(commissionData?.commission_rate ?? 10)); setEditingRate(true); }}
+                    data-testid="button-edit-rate"
+                  >
+                    Edit Rate
+                  </Button>
+                </div>
+              )}
             </div>
           )}
         </CardContent>
