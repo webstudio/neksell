@@ -11,6 +11,12 @@ import { spawnSync } from "node:child_process";
  *   must never be uploaded; reachable history itself has no large blobs.
  */
 async function getGitHubToken(): Promise<string> {
+  // Option 1: direct PAT stored as a Replit secret (most reliable for git push)
+  if (process.env.GITHUB_TOKEN) {
+    return process.env.GITHUB_TOKEN;
+  }
+
+  // Option 2: Replit connectors proxy (uses OAuth token via connector SDK)
   const hostname = process.env.REPLIT_CONNECTORS_HOSTNAME;
   const xReplitToken = process.env.REPL_IDENTITY
     ? "repl " + process.env.REPL_IDENTITY
@@ -18,44 +24,34 @@ async function getGitHubToken(): Promise<string> {
       ? "depl " + process.env.WEB_REPL_RENEWAL
       : null;
 
-  if (!hostname || !xReplitToken) {
-    throw new Error(
-      "Missing Replit environment variables. " +
-        "Ensure the GitHub integration is connected via the Integrations tab.",
+  if (hostname && xReplitToken) {
+    const resp = await fetch(
+      `https://${hostname}/api/v2/connection?include_secrets=true&connector_names=github`,
+      {
+        headers: { Accept: "application/json", "X-Replit-Token": xReplitToken },
+        signal: AbortSignal.timeout(10_000),
+      },
     );
-  }
 
-  const resp = await fetch(
-    `https://${hostname}/api/v2/connection?include_secrets=true&connector_names=github`,
-    {
-      headers: { Accept: "application/json", X_REPLIT_TOKEN: xReplitToken },
-      signal: AbortSignal.timeout(10_000),
-    },
-  );
-
-  if (!resp.ok) {
-    throw new Error(`Failed to fetch GitHub credentials: ${resp.status} ${resp.statusText}`);
-  }
-
-  const data = (await resp.json()) as {
-    items?: Array<{
-      settings?: {
-        access_token?: string;
-        oauth?: { credentials?: { access_token?: string } };
+    if (resp.ok) {
+      const data = (await resp.json()) as {
+        items?: Array<{
+          settings?: {
+            access_token?: string;
+            oauth?: { credentials?: { access_token?: string } };
+          };
+        }>;
       };
-    }>;
-  };
-  const settings = data.items?.[0]?.settings;
-  const token = settings?.access_token ?? settings?.oauth?.credentials?.access_token;
-
-  if (!token) {
-    throw new Error(
-      "GitHub integration not connected or missing access token. " +
-        "Connect GitHub via the Integrations tab first.",
-    );
+      const settings = data.items?.[0]?.settings;
+      const token = settings?.access_token ?? settings?.oauth?.credentials?.access_token;
+      if (token) return token;
+    }
   }
 
-  return token;
+  throw new Error(
+    "No GitHub token found. Add a GITHUB_TOKEN secret (a GitHub Personal Access Token " +
+      "with 'repo' scope) via the Secrets tab in your Replit project settings.",
+  );
 }
 
 function run(cmd: string, args: string[], env?: NodeJS.ProcessEnv): number {
