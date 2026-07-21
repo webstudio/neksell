@@ -59,6 +59,7 @@ import AdminPromoCodes from "./pages/admin-promo-codes";
 import AdminAdvertising from "./pages/admin-advertising";
 import AdminMemberships from "./pages/admin-memberships";
 import AdminAffiliates from "./pages/admin-affiliates";
+import AdminNewsletter from "./pages/admin-newsletter";
 import MyAds from "./pages/my-ads";
 
 import AffiliateDashboard from "./pages/affiliate-dashboard";
@@ -130,6 +131,7 @@ function Router() {
             <Route path="/admin/advertising" component={AdminAdvertising} />
             <Route path="/admin/memberships" component={AdminMemberships} />
             <Route path="/admin/affiliates" component={AdminAffiliates} />
+            <Route path="/admin/newsletter" component={AdminNewsletter} />
             <Route path="/admin/settings" component={AdminSettings} />
             <Route component={NotFound} />
           </Switch>

@@ -2,7 +2,7 @@ import { Link, useLocation, Redirect } from "wouter";
 import {
   LayoutDashboard, Users, Store, Package, ShoppingBag, LifeBuoy, Star,
   ChevronRight, LogOut, ExternalLink, Menu, X, FileText, DollarSign,
-  Settings, Percent, LayoutGrid, Layers, Ruler, Truck, Tag, Megaphone, Crown, Link2, Building2,
+  Settings, Percent, LayoutGrid, Layers, Ruler, Truck, Tag, Megaphone, Crown, Link2, Building2, Mail,
 } from "lucide-react";
 import { useState } from "react";
 import { useAuth } from "../lib/auth";
@@ -28,6 +28,7 @@ const NAV: NavItem[] = [
 
   { section: "Content" },
   { href: "/admin/cms",        label: "CMS Pages",        icon: FileText },
+  { href: "/admin/newsletter", label: "Newsletter",        icon: Mail },
 
   { section: "Commerce" },
   { href: "/admin/finance",        label: "Finance",          icon: DollarSign },

@@ -65,4 +65,26 @@ router.get("/admin/newsletter-subscribers", requireAuth, requireRole("admin"), a
   })));
 });
 
+router.patch("/admin/newsletter-subscribers/:id", requireAuth, requireRole("admin"), async (req: AuthRequest, res): Promise<void> => {
+  const id = parseInt(req.params.id, 10);
+  const { active } = req.body as { active?: boolean };
+  if (typeof active !== "boolean") {
+    res.status(400).json({ error: "active (boolean) required" });
+    return;
+  }
+  await db
+    .update(newsletterSubscribersTable)
+    .set({ active, unsubscribedAt: active ? null : new Date() })
+    .where(eq(newsletterSubscribersTable.id, id));
+  res.json({ ok: true });
+});
+
+router.delete("/admin/newsletter-subscribers/:id", requireAuth, requireRole("admin"), async (req: AuthRequest, res): Promise<void> => {
+  const id = parseInt(req.params.id, 10);
+  await db
+    .delete(newsletterSubscribersTable)
+    .where(eq(newsletterSubscribersTable.id, id));
+  res.json({ ok: true });
+});
+
 export default router;
