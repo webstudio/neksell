@@ -154,17 +154,18 @@ function CheckoutModal({
     },
   });
 
-  const enabledMethods = [
-    paymentSettings?.stripe         !== false && { value: "card",          label: "💳 Card" },
-    paymentSettings?.paypal         === true   && { value: "paypal",        label: "🅿️ PayPal" },
-    paymentSettings?.bank_transfer  === true   && { value: "bank_transfer", label: "🏦 Bank Transfer" },
-    paymentSettings?.cod            === true   && { value: "cod",           label: "💵 Cash on Delivery" },
+  // Don't build the list until settings have loaded — avoids showing disabled methods during fetch
+  const enabledMethods = !paymentSettings ? [] : [
+    paymentSettings.stripe         === true && { value: "card",          label: "💳 Card" },
+    paymentSettings.paypal         === true && { value: "paypal",        label: "🅿️ PayPal" },
+    paymentSettings.bank_transfer  === true && { value: "bank_transfer", label: "🏦 Bank Transfer" },
+    paymentSettings.cod            === true && { value: "cod",           label: "💵 Cash on Delivery" },
   ].filter(Boolean) as { value: string; label: string }[];
 
-  // Keep selected method valid when settings load
+  // Keep selected method valid; once settings load, snap to first enabled if current is disabled
   const effectiveMethod = enabledMethods.some(m => m.value === paymentMethod)
     ? paymentMethod
-    : (enabledMethods[0]?.value ?? "card");
+    : (enabledMethods[0]?.value ?? "");
 
   /* ── Fetch active coupons for client-side validation ── */
   const { data: couponsData } = useQuery({
@@ -275,7 +276,7 @@ function CheckoutModal({
         const orderId: number = order.id;
         setCreatedOrderId(orderId);
 
-        if (paymentMethod === "card") {
+        if (effectiveMethod === "card") {
           try {
             const token = localStorage.getItem("token");
             const r = await fetch(`${BASE}/api/payments/stripe/create-intent`, {
@@ -309,7 +310,7 @@ function CheckoutModal({
       data: {
         items: items.map((item) => ({ product_id: item.product_id, quantity: item.quantity })),
         shipping_address: { full_name: fullName, line1, line2: line2 || undefined, city, state, zip, country },
-        payment_method: paymentMethod,
+        payment_method: effectiveMethod,
         coupon_code: appliedCoupon?.code ?? undefined,
         notes: notes || undefined,
         affiliate_code: getAffiliateRef() ?? undefined,
@@ -449,22 +450,30 @@ function CheckoutModal({
               <CreditCard className="w-4 h-4 text-orange-400" />
               {t("payment_method")}
             </h3>
-            <div className={`grid gap-2 ${enabledMethods.length === 1 ? "grid-cols-1" : enabledMethods.length === 2 ? "grid-cols-2" : "grid-cols-3"}`}>
-              {enabledMethods.map((opt) => (
-                <button
-                  key={opt.value}
-                  type="button"
-                  onClick={() => setPaymentMethod(opt.value)}
-                  className={`px-3 py-2.5 rounded-xl border-2 text-sm font-medium transition-all ${
-                    effectiveMethod === opt.value
-                      ? "border-orange-500 bg-orange-50 text-orange-700"
-                      : "border-gray-200 text-gray-600 hover:border-gray-300"
-                  }`}
-                >
-                  {opt.label}
-                </button>
-              ))}
-            </div>
+            {!paymentSettings ? (
+              <div className="grid grid-cols-3 gap-2">
+                {[1,2,3].map(i => <div key={i} className="h-10 rounded-xl bg-gray-100 animate-pulse" />)}
+              </div>
+            ) : enabledMethods.length === 0 ? (
+              <p className="text-sm text-gray-400 italic">No payment methods are currently available.</p>
+            ) : (
+              <div className={`grid gap-2 ${enabledMethods.length === 1 ? "grid-cols-1" : enabledMethods.length === 2 ? "grid-cols-2" : "grid-cols-3"}`}>
+                {enabledMethods.map((opt) => (
+                  <button
+                    key={opt.value}
+                    type="button"
+                    onClick={() => setPaymentMethod(opt.value)}
+                    className={`px-3 py-2.5 rounded-xl border-2 text-sm font-medium transition-all ${
+                      effectiveMethod === opt.value
+                        ? "border-orange-500 bg-orange-50 text-orange-700"
+                        : "border-gray-200 text-gray-600 hover:border-gray-300"
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+            )}
           </section>
 
           {/* ── 3. Promo code ── */}
@@ -609,22 +618,30 @@ function CheckoutModal({
                 <CreditCard className="w-4 h-4 text-orange-400" />
                 Choose Payment Method
               </p>
-              <div className={`grid gap-2 mb-5 ${enabledMethods.length === 1 ? "grid-cols-1" : enabledMethods.length === 2 ? "grid-cols-2" : "grid-cols-3"}`}>
-                {enabledMethods.map((opt) => (
-                  <button
-                    key={opt.value}
-                    type="button"
-                    onClick={() => { setPaymentMethod(opt.value); setPaymentError(null); }}
-                    className={`px-2 py-2.5 rounded-xl border-2 text-xs font-medium transition-all ${
-                      effectiveMethod === opt.value
-                        ? "border-orange-500 bg-orange-50 text-orange-700"
-                        : "border-gray-200 text-gray-600 hover:border-gray-300"
-                    }`}
-                  >
-                    {opt.label}
-                  </button>
-                ))}
-              </div>
+              {!paymentSettings ? (
+                <div className="grid grid-cols-3 gap-2 mb-5">
+                  {[1,2,3].map(i => <div key={i} className="h-10 rounded-xl bg-gray-100 animate-pulse" />)}
+                </div>
+              ) : enabledMethods.length === 0 ? (
+                <p className="text-sm text-gray-400 italic mb-5">No payment methods are currently available.</p>
+              ) : (
+                <div className={`grid gap-2 mb-5 ${enabledMethods.length === 1 ? "grid-cols-1" : enabledMethods.length === 2 ? "grid-cols-2" : "grid-cols-3"}`}>
+                  {enabledMethods.map((opt) => (
+                    <button
+                      key={opt.value}
+                      type="button"
+                      onClick={() => { setPaymentMethod(opt.value); setPaymentError(null); }}
+                      className={`px-2 py-2.5 rounded-xl border-2 text-xs font-medium transition-all ${
+                        effectiveMethod === opt.value
+                          ? "border-orange-500 bg-orange-50 text-orange-700"
+                          : "border-gray-200 text-gray-600 hover:border-gray-300"
+                      }`}
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
 
             {paymentError && (
