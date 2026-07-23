@@ -133,6 +133,21 @@ router.get("/settings/theme", async (_req, res): Promise<void> => {
   res.json({ theme: rows[0]?.theme ?? "flame" });
 });
 
+/* Public: which payment methods are enabled */
+router.get("/settings/payment-methods", async (_req, res): Promise<void> => {
+  const rows = await db.select({
+    stripeEnabled: siteSettingsTable.stripeEnabled,
+    paypalEnabled: siteSettingsTable.paypalEnabled,
+    bankTransferEnabled: siteSettingsTable.bankTransferEnabled,
+  }).from(siteSettingsTable).where(eq(siteSettingsTable.id, "default"));
+  const r = rows[0];
+  res.json({
+    stripe: r?.stripeEnabled ?? true,
+    paypal: r?.paypalEnabled ?? false,
+    bank_transfer: r?.bankTransferEnabled ?? false,
+  });
+});
+
 /* Public: branding (logo + site name) */
 router.get("/settings/branding", async (_req, res): Promise<void> => {
   const rows = await db.select({

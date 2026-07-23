@@ -145,6 +145,26 @@ function CheckoutModal({
   /* ── Notes ── */
   const [notes, setNotes] = useState("");
 
+  /* ── Fetch enabled payment methods ── */
+  const { data: paymentSettings } = useQuery({
+    queryKey: ["/api/settings/payment-methods"],
+    queryFn: async () => {
+      const r = await fetch(`${BASE}/api/settings/payment-methods`);
+      return r.json() as Promise<{ stripe: boolean; paypal: boolean; bank_transfer: boolean }>;
+    },
+  });
+
+  const enabledMethods = [
+    paymentSettings?.stripe         !== false && { value: "card",          label: "💳 Card" },
+    paymentSettings?.paypal         === true   && { value: "paypal",        label: "🅿️ PayPal" },
+    paymentSettings?.bank_transfer  === true   && { value: "bank_transfer", label: "🏦 Bank Transfer" },
+  ].filter(Boolean) as { value: string; label: string }[];
+
+  // Keep selected method valid when settings load
+  const effectiveMethod = enabledMethods.some(m => m.value === paymentMethod)
+    ? paymentMethod
+    : (enabledMethods[0]?.value ?? "card");
+
   /* ── Fetch active coupons for client-side validation ── */
   const { data: couponsData } = useQuery({
     queryKey: ["/api/coupons/active"],
@@ -428,18 +448,14 @@ function CheckoutModal({
               <CreditCard className="w-4 h-4 text-orange-400" />
               {t("payment_method")}
             </h3>
-            <div className="grid grid-cols-3 gap-2">
-              {[
-                { value: "card", label: "💳 Card" },
-                { value: "paypal", label: "🅿️ PayPal" },
-                { value: "bank_transfer", label: "🏦 Bank Transfer" },
-              ].map((opt) => (
+            <div className={`grid gap-2 ${enabledMethods.length === 1 ? "grid-cols-1" : enabledMethods.length === 2 ? "grid-cols-2" : "grid-cols-3"}`}>
+              {enabledMethods.map((opt) => (
                 <button
                   key={opt.value}
                   type="button"
                   onClick={() => setPaymentMethod(opt.value)}
                   className={`px-3 py-2.5 rounded-xl border-2 text-sm font-medium transition-all ${
-                    paymentMethod === opt.value
+                    effectiveMethod === opt.value
                       ? "border-orange-500 bg-orange-50 text-orange-700"
                       : "border-gray-200 text-gray-600 hover:border-gray-300"
                   }`}
@@ -592,18 +608,14 @@ function CheckoutModal({
                 <CreditCard className="w-4 h-4 text-orange-400" />
                 Choose Payment Method
               </p>
-              <div className="grid grid-cols-3 gap-2 mb-5">
-                {[
-                  { value: "card",          label: "💳 Card (Stripe)" },
-                  { value: "paypal",        label: "🅿️ PayPal" },
-                  { value: "bank_transfer", label: "🏦 Bank Transfer" },
-                ].map((opt) => (
+              <div className={`grid gap-2 mb-5 ${enabledMethods.length === 1 ? "grid-cols-1" : enabledMethods.length === 2 ? "grid-cols-2" : "grid-cols-3"}`}>
+                {enabledMethods.map((opt) => (
                   <button
                     key={opt.value}
                     type="button"
                     onClick={() => { setPaymentMethod(opt.value); setPaymentError(null); }}
                     className={`px-2 py-2.5 rounded-xl border-2 text-xs font-medium transition-all ${
-                      paymentMethod === opt.value
+                      effectiveMethod === opt.value
                         ? "border-orange-500 bg-orange-50 text-orange-700"
                         : "border-gray-200 text-gray-600 hover:border-gray-300"
                     }`}
@@ -622,14 +634,14 @@ function CheckoutModal({
             )}
 
             {/* ── Stripe card payment ── */}
-            {paymentMethod === "card" && stripeClientSecret && (
+            {effectiveMethod === "card" && stripeClientSecret && (
               <StripePaymentForm
                 clientSecret={stripeClientSecret}
                 onSuccess={handleStripeSuccess}
                 onError={(msg) => setPaymentError(msg)}
               />
             )}
-            {paymentMethod === "card" && !stripeClientSecret && (
+            {effectiveMethod === "card" && !stripeClientSecret && (
               <div className="flex items-center justify-center py-8 gap-2 text-gray-500 text-sm">
                 <Loader2 className="w-5 h-5 animate-spin text-orange-500" />
                 Setting up secure payment…
@@ -637,7 +649,7 @@ function CheckoutModal({
             )}
 
             {/* ── PayPal ── */}
-            {paymentMethod === "paypal" && createdOrderId && (
+            {effectiveMethod === "paypal" && createdOrderId && (
               <PayPalPaymentButton
                 amount={total}
                 orderId={createdOrderId}
@@ -647,7 +659,7 @@ function CheckoutModal({
             )}
 
             {/* ── Bank Transfer ── */}
-            {paymentMethod === "bank_transfer" && (
+            {effectiveMethod === "bank_transfer" && (
               <div className="space-y-4">
                 <div className="bg-blue-50 border border-blue-100 rounded-xl p-5 text-sm space-y-2">
                   <p className="font-semibold text-blue-800 mb-2">Bank Transfer Details</p>
