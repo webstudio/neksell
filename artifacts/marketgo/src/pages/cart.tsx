@@ -150,7 +150,7 @@ function CheckoutModal({
     queryKey: ["/api/settings/payment-methods"],
     queryFn: async () => {
       const r = await fetch(`${BASE}/api/settings/payment-methods`);
-      return r.json() as Promise<{ stripe: boolean; paypal: boolean; bank_transfer: boolean }>;
+      return r.json() as Promise<{ stripe: boolean; paypal: boolean; bank_transfer: boolean; cod: boolean }>;
     },
   });
 
@@ -158,6 +158,7 @@ function CheckoutModal({
     paymentSettings?.stripe         !== false && { value: "card",          label: "💳 Card" },
     paymentSettings?.paypal         === true   && { value: "paypal",        label: "🅿️ PayPal" },
     paymentSettings?.bank_transfer  === true   && { value: "bank_transfer", label: "🏦 Bank Transfer" },
+    paymentSettings?.cod            === true   && { value: "cod",           label: "💵 Cash on Delivery" },
   ].filter(Boolean) as { value: string; label: string }[];
 
   // Keep selected method valid when settings load
@@ -675,6 +676,30 @@ function CheckoutModal({
                   className="w-full h-11 bg-orange-500 hover:bg-orange-600 text-white font-semibold rounded-xl"
                 >
                   I've Initiated the Bank Transfer
+                </Button>
+              </div>
+            )}
+
+            {/* ── Cash on Delivery ── */}
+            {effectiveMethod === "cod" && (
+              <div className="space-y-4">
+                <div className="bg-green-50 border border-green-100 rounded-xl p-5 text-sm space-y-2">
+                  <div className="flex items-center gap-2 mb-2">
+                    <span className="text-2xl">💵</span>
+                    <p className="font-semibold text-green-800">Cash on Delivery</p>
+                  </div>
+                  <p className="text-green-700">Your order will be placed and you pay in cash when it arrives at your door.</p>
+                  <ul className="mt-2 space-y-1 text-green-700 text-xs list-disc list-inside">
+                    <li>Have the exact amount ready for the delivery person</li>
+                    <li>Order reference: <span className="font-mono font-semibold">ORD-{createdOrderId}</span></li>
+                  </ul>
+                </div>
+                <Button
+                  type="button"
+                  onClick={() => onSuccess({ id: createdOrderId, order_number: `ORD-${createdOrderId}` })}
+                  className="w-full h-11 bg-orange-500 hover:bg-orange-600 text-white font-semibold rounded-xl"
+                >
+                  Place Order — Pay on Delivery
                 </Button>
               </div>
             )}

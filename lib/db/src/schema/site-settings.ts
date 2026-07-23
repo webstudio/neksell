@@ -29,6 +29,7 @@ export const siteSettingsTable = pgTable("site_settings", {
   paypalMode: text("paypal_mode").notNull().default("sandbox"),
   bankTransferEnabled: boolean("bank_transfer_enabled").notNull().default(true),
   bankTransferInstructions: text("bank_transfer_instructions"),
+  codEnabled: boolean("cod_enabled").notNull().default(false),
   geoIpDetectionEnabled: boolean("geo_ip_detection_enabled").notNull().default(false),
   /* Twilio SMS / WhatsApp settings */
   twilioAccountSid: text("twilio_account_sid"),

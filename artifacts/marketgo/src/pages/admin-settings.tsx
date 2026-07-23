@@ -119,6 +119,7 @@ type SiteSettings = {
   stripe_enabled: boolean; paypal_enabled: boolean;
   paypal_client_id: string | null; paypal_client_secret: string | null; paypal_mode: string;
   bank_transfer_enabled: boolean; bank_transfer_instructions: string | null;
+  cod_enabled: boolean;
   geo_ip_detection_enabled: boolean;
   twilio_account_sid: string | null; twilio_auth_token: string | null;
   twilio_sms_from: string | null; twilio_whatsapp_from: string | null;
@@ -1220,6 +1221,25 @@ export default function AdminSettings() {
                       </div>
                     </div>
                   )}
+                </div>
+
+                {/* ── Cash on Delivery ── */}
+                <div className="space-y-4 p-5 bg-white rounded-2xl border border-gray-100 shadow-sm">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-3">
+                      <div className="w-10 h-10 rounded-xl bg-green-50 flex items-center justify-center shrink-0">
+                        <svg className="w-6 h-6 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+                      </div>
+                      <div>
+                        <h3 className="font-semibold text-gray-900 text-sm">Cash on Delivery (COD)</h3>
+                        <p className="text-xs text-gray-500">Customers pay in cash when the order is delivered</p>
+                      </div>
+                    </div>
+                    <Switch
+                      checked={settings.cod_enabled ?? false}
+                      onCheckedChange={(v) => set("cod_enabled", v)}
+                    />
+                  </div>
                 </div>
 
                 {/* Save button */}

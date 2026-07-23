@@ -114,6 +114,7 @@ function mapSettings(row: typeof siteSettingsTable.$inferSelect) {
     paypal_mode: row.paypalMode,
     bank_transfer_enabled: row.bankTransferEnabled,
     bank_transfer_instructions: row.bankTransferInstructions,
+    cod_enabled: row.codEnabled,
     geo_ip_detection_enabled: row.geoIpDetectionEnabled,
     twilio_account_sid: row.twilioAccountSid,
     twilio_auth_token: row.twilioAuthToken ? "••••••••••••" : null,
@@ -139,12 +140,14 @@ router.get("/settings/payment-methods", async (_req, res): Promise<void> => {
     stripeEnabled: siteSettingsTable.stripeEnabled,
     paypalEnabled: siteSettingsTable.paypalEnabled,
     bankTransferEnabled: siteSettingsTable.bankTransferEnabled,
+    codEnabled: siteSettingsTable.codEnabled,
   }).from(siteSettingsTable).where(eq(siteSettingsTable.id, "default"));
   const r = rows[0];
   res.json({
     stripe: r?.stripeEnabled ?? true,
     paypal: r?.paypalEnabled ?? false,
     bank_transfer: r?.bankTransferEnabled ?? false,
+    cod: r?.codEnabled ?? false,
   });
 });
 
@@ -192,7 +195,7 @@ router.put("/admin/settings", ...admin, async (req, res): Promise<void> => {
     seo_meta_title, seo_meta_description, seo_keywords,
     commission_rate, theme,
     stripe_enabled, paypal_enabled, paypal_client_id, paypal_client_secret,
-    paypal_mode, bank_transfer_enabled, bank_transfer_instructions,
+    paypal_mode, bank_transfer_enabled, bank_transfer_instructions, cod_enabled,
     geo_ip_detection_enabled, b2b_module_enabled, b2b_min_moq, b2b_commission_rate,
     twilio_account_sid, twilio_auth_token, twilio_sms_from, twilio_whatsapp_from,
     twilio_sms_enabled, twilio_whatsapp_enabled,
@@ -236,6 +239,7 @@ router.put("/admin/settings", ...admin, async (req, res): Promise<void> => {
   if (paypal_mode !== undefined) updates.paypalMode = paypal_mode;
   if (bank_transfer_enabled !== undefined) updates.bankTransferEnabled = bank_transfer_enabled;
   if (bank_transfer_instructions !== undefined) updates.bankTransferInstructions = bank_transfer_instructions;
+  if (cod_enabled !== undefined) updates.codEnabled = cod_enabled;
   if (geo_ip_detection_enabled !== undefined) updates.geoIpDetectionEnabled = geo_ip_detection_enabled;
   /* Twilio SMS / WhatsApp settings */
   if (twilio_account_sid !== undefined) updates.twilioAccountSid = twilio_account_sid || null;
