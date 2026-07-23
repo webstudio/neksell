@@ -104,7 +104,13 @@ export default function OrderDetailScreen() {
       <Text style={[styles.sectionTitle, { color: colors.foreground }]}>Payment Info</Text>
       <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.border }]}>
         <Text style={[styles.label, { color: colors.mutedForeground }]}>Method</Text>
-        <Text style={[styles.value, { color: colors.foreground }]}>{order.payment_method === 'paypal' ? 'PayPal' : 'Bank Transfer'}</Text>
+        <Text style={[styles.value, { color: colors.foreground }]}>
+          {order.payment_method === 'card' ? '💳 Card (Stripe)'
+            : order.payment_method === 'paypal' ? '🅿️ PayPal'
+            : order.payment_method === 'bank_transfer' ? '🏦 Bank Transfer'
+            : order.payment_method === 'cod' ? '💵 Cash on Delivery'
+            : order.payment_method}
+        </Text>
         <View style={styles.divider} />
         <Text style={[styles.label, { color: colors.mutedForeground }]}>Status</Text>
         <Text style={[styles.value, { color: colors.foreground, textTransform: 'capitalize' }]}>{order.payment_status}</Text>

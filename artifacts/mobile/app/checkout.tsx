@@ -3,7 +3,7 @@ import { View, Text, StyleSheet, ScrollView, TextInput, Pressable, ActivityIndic
 import { router } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Feather } from "@expo/vector-icons";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import * as Haptics from "expo-haptics";
 
 import { useColors } from "@/hooks/useColors";
@@ -29,8 +29,39 @@ export default function CheckoutScreen() {
   const [city, setCity] = useState("");
   const [zip, setZip] = useState("");
   const [country, setCountry] = useState("");
-  const [paymentMethod, setPaymentMethod] = useState("paypal");
+  const [paymentMethod, setPaymentMethod] = useState("");
   const [error, setError] = useState("");
+
+  /* ── Fetch enabled payment methods from admin settings ── */
+  const { data: paymentSettings } = useQuery({
+    queryKey: ["payment-methods"],
+    queryFn: async () => {
+      const base = `https://${process.env.EXPO_PUBLIC_DOMAIN}`;
+      const r = await fetch(`${base}/api/settings/payment-methods`);
+      return r.json() as Promise<{ stripe: boolean; paypal: boolean; bank_transfer: boolean; cod: boolean }>;
+    },
+  });
+
+  const ALL_METHODS = [
+    { value: "card",          label: "💳 Card (Stripe)" },
+    { value: "paypal",        label: "🅿️ PayPal" },
+    { value: "bank_transfer", label: "🏦 Bank Transfer" },
+    { value: "cod",           label: "💵 Cash on Delivery" },
+  ];
+
+  const enabledMethods = paymentSettings
+    ? ALL_METHODS.filter(m =>
+        (m.value === "card"          && paymentSettings.stripe) ||
+        (m.value === "paypal"        && paymentSettings.paypal) ||
+        (m.value === "bank_transfer" && paymentSettings.bank_transfer) ||
+        (m.value === "cod"           && paymentSettings.cod)
+      )
+    : [];
+
+  // Snap selection to first enabled method once settings load
+  const effectiveMethod = enabledMethods.some(m => m.value === paymentMethod)
+    ? paymentMethod
+    : (enabledMethods[0]?.value ?? "");
 
   const { data: cart, isLoading: isCartLoading } = useGetCart({
     query: {
@@ -87,7 +118,7 @@ export default function CheckoutScreen() {
         zip: zip,
         country: country
       },
-      payment_method: paymentMethod
+      payment_method: effectiveMethod
     };
 
     createOrderMutation.mutate({ data: orderInput });
@@ -168,21 +199,34 @@ export default function CheckoutScreen() {
 
         <Text style={[styles.sectionTitle, { color: colors.foreground, marginTop: 24 }]}>Payment Method</Text>
         <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.border }]}>
-          <Pressable 
-            style={[styles.paymentOption, paymentMethod === 'paypal' && { backgroundColor: colors.muted }]} 
-            onPress={() => setPaymentMethod('paypal')}
-          >
-            <Feather name={paymentMethod === 'paypal' ? 'check-circle' : 'circle'} size={24} color={paymentMethod === 'paypal' ? colors.primary : colors.mutedForeground} />
-            <Text style={[styles.paymentText, { color: colors.foreground }]}>PayPal</Text>
-          </Pressable>
-          <View style={[styles.divider, { backgroundColor: colors.border }]} />
-          <Pressable 
-            style={[styles.paymentOption, paymentMethod === 'bank_transfer' && { backgroundColor: colors.muted }]} 
-            onPress={() => setPaymentMethod('bank_transfer')}
-          >
-            <Feather name={paymentMethod === 'bank_transfer' ? 'check-circle' : 'circle'} size={24} color={paymentMethod === 'bank_transfer' ? colors.primary : colors.mutedForeground} />
-            <Text style={[styles.paymentText, { color: colors.foreground }]}>Bank Transfer</Text>
-          </Pressable>
+          {!paymentSettings ? (
+            <View style={styles.paymentOption}>
+              <ActivityIndicator size="small" color={colors.primary} />
+              <Text style={[styles.paymentText, { color: colors.mutedForeground }]}>Loading payment methods…</Text>
+            </View>
+          ) : enabledMethods.length === 0 ? (
+            <View style={styles.paymentOption}>
+              <Feather name="alert-circle" size={20} color={colors.mutedForeground} />
+              <Text style={[styles.paymentText, { color: colors.mutedForeground }]}>No payment methods available</Text>
+            </View>
+          ) : (
+            enabledMethods.map((opt, index) => (
+              <React.Fragment key={opt.value}>
+                {index > 0 && <View style={[styles.divider, { backgroundColor: colors.border }]} />}
+                <Pressable
+                  style={[styles.paymentOption, effectiveMethod === opt.value && { backgroundColor: colors.muted }]}
+                  onPress={() => setPaymentMethod(opt.value)}
+                >
+                  <Feather
+                    name={effectiveMethod === opt.value ? 'check-circle' : 'circle'}
+                    size={24}
+                    color={effectiveMethod === opt.value ? colors.primary : colors.mutedForeground}
+                  />
+                  <Text style={[styles.paymentText, { color: colors.foreground }]}>{opt.label}</Text>
+                </Pressable>
+              </React.Fragment>
+            ))
+          )}
         </View>
 
         <Text style={[styles.sectionTitle, { color: colors.foreground, marginTop: 24 }]}>Order Summary</Text>
