@@ -1,0 +1,8 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "nte6ukqSGYwhoB4UwkJN2"
+uri = "file://neksell_backup_20260723_205716.sql"
+type = "unspecified"
+title = "NekSell Database Backup — 2026-07-23"
