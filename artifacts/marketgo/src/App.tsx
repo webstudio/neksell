@@ -60,6 +60,8 @@ import AdminAdvertising from "./pages/admin-advertising";
 import AdminMemberships from "./pages/admin-memberships";
 import AdminAffiliates from "./pages/admin-affiliates";
 import AdminNewsletter from "./pages/admin-newsletter";
+import AdminReturns from "./pages/admin-returns";
+import AccountReturns from "./pages/account-returns";
 import MyAds from "./pages/my-ads";
 
 import AffiliateDashboard from "./pages/affiliate-dashboard";
@@ -132,6 +134,7 @@ function Router() {
             <Route path="/admin/memberships" component={AdminMemberships} />
             <Route path="/admin/affiliates" component={AdminAffiliates} />
             <Route path="/admin/newsletter" component={AdminNewsletter} />
+            <Route path="/admin/returns" component={AdminReturns} />
             <Route path="/admin/settings" component={AdminSettings} />
             <Route component={NotFound} />
           </Switch>
@@ -174,6 +177,7 @@ function Router() {
             <Route path="/wishlist" component={Wishlist} />
             <Route path="/orders" component={Orders} />
             <Route path="/orders/:id" component={OrderDetail} />
+            <Route path="/returns" component={AccountReturns} />
             <Route path="/profile" component={Profile} />
 
             <Route path="/track-order" component={OrderTracking} />

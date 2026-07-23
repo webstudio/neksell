@@ -32,6 +32,7 @@ import exchangeRatesRouter from "./exchange-rates";
 import bulkUploadRouter from "./bulk-upload";
 import b2bRouter from "./b2b";
 import newsletterRouter from "./newsletter";
+import returnsRouter from "./returns";
 
 const router: IRouter = Router();
 
@@ -68,5 +69,6 @@ router.use(exchangeRatesRouter);
 router.use(bulkUploadRouter);
 router.use(b2bRouter);
 router.use(newsletterRouter);
+router.use(returnsRouter);
 
 export default router;
