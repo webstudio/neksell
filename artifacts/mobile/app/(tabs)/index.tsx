@@ -9,6 +9,7 @@ import { useColors } from "@/hooks/useColors";
 import { resolveImageUrl } from "@/lib/media";
 import { useListProducts, useListCategories, useGetBranding } from "@workspace/api-client-react";
 import { B2BBadge } from "@/components/B2BBadge";
+import { useI18n } from "@/lib/i18n-context";
 
 const CATEGORY_META: Record<string, { icon: React.ComponentProps<typeof Feather>["name"]; color: string }> = {
   "electronics":     { icon: "cpu",           color: "#3b82f6" },
@@ -34,6 +35,7 @@ function categoryMeta(slug: string | undefined) {
 export default function HomeScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
+  const { t } = useI18n();
   
   const { data: categoriesData, isLoading: categoriesLoading } = useListCategories();
   const { data: productsData, isLoading: productsLoading } = useListProducts({ limit: 10 });
@@ -70,7 +72,7 @@ export default function HomeScreen() {
 
       <View style={styles.section}>
         <View style={styles.sectionHeader}>
-          <Text style={[styles.sectionTitle, { color: colors.foreground }]}>Shop by Category</Text>
+          <Text style={[styles.sectionTitle, { color: colors.foreground }]}>{t("shop_by_cat")}</Text>
         </View>
         
         {categoriesLoading ? (
@@ -118,9 +120,9 @@ export default function HomeScreen() {
                  <Feather name="briefcase" size={26} color="#ffffff" />
               </View>
               <View style={styles.b2bContent}>
-                 <Text style={styles.b2bEyebrow}>B2B MARKETPLACE</Text>
-                 <Text style={styles.b2bTitle}>Wholesale Suppliers</Text>
-                 <Text style={styles.b2bDesc}>Source directly from verified manufacturers</Text>
+                 <Text style={styles.b2bEyebrow}>{t("b2b_marketplace")}</Text>
+                 <Text style={styles.b2bTitle}>{t("wholesale_suppliers")}</Text>
+                 <Text style={styles.b2bDesc}>{t("source_directly")}</Text>
               </View>
               <View style={styles.b2bArrow}>
                 <Feather name="arrow-right" size={18} color="#ffffff" />
@@ -131,10 +133,10 @@ export default function HomeScreen() {
 
       <View style={styles.section}>
         <View style={styles.sectionHeader}>
-          <Text style={[styles.sectionTitle, { color: colors.foreground }]}>Featured Products</Text>
+          <Text style={[styles.sectionTitle, { color: colors.foreground }]}>{t("featured_prod")}</Text>
           <Link href="/(tabs)/search" asChild>
              <Pressable style={StyleSheet.flatten([styles.seeAllButton])}>
-               <Text style={[styles.seeAllText, { color: colors.mutedForeground }]}>View All</Text>
+               <Text style={[styles.seeAllText, { color: colors.mutedForeground }]}>{t("view_all")}</Text>
              </Pressable>
           </Link>
         </View>
@@ -149,7 +151,7 @@ export default function HomeScreen() {
             showsHorizontalScrollIndicator={false} 
             contentContainerStyle={styles.featuredScroll}
             decelerationRate="fast"
-            snapToInterval={296} // 280 width + 16 margin
+            snapToInterval={296}
           >
             {productsData?.products.map((product, i) => (
               <Link key={product.id} href={`/product/${product.id}`} asChild>
@@ -191,10 +193,10 @@ export default function HomeScreen() {
 
       <View style={styles.section}>
         <View style={styles.sectionHeader}>
-          <Text style={[styles.sectionTitle, { color: colors.foreground }]}>Recent Products</Text>
+          <Text style={[styles.sectionTitle, { color: colors.foreground }]}>{t("home_recent")}</Text>
           <Link href="/(tabs)/search" asChild>
              <Pressable style={StyleSheet.flatten([styles.seeAllButton])}>
-               <Text style={[styles.seeAllText, { color: colors.mutedForeground }]}>View All</Text>
+               <Text style={[styles.seeAllText, { color: colors.mutedForeground }]}>{t("view_all")}</Text>
              </Pressable>
           </Link>
         </View>
@@ -246,9 +248,7 @@ export default function HomeScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
+  container: { flex: 1 },
   header: {
     flexDirection: "row",
     alignItems: "center",
@@ -257,214 +257,76 @@ const styles = StyleSheet.create({
     paddingVertical: 16,
     marginBottom: 8,
   },
-  headerTitle: {
-    fontSize: 28,
-    fontWeight: "800",
-    letterSpacing: -0.5,
-  },
-  headerLogo: {
-    width: 140,
-    height: 36,
-    alignSelf: "flex-start",
-  },
+  headerTitle: { fontSize: 28, fontWeight: "800", letterSpacing: -0.5 },
+  headerLogo: { width: 140, height: 36, alignSelf: "flex-start" },
   headerSearchButton: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    borderWidth: 1,
-    alignItems: "center",
-    justifyContent: "center",
+    width: 44, height: 44, borderRadius: 22, borderWidth: 1,
+    alignItems: "center", justifyContent: "center",
   },
-  section: {
-    marginBottom: 32,
-  },
+  section: { marginBottom: 32 },
   sectionHeader: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "baseline",
-    paddingHorizontal: 20,
-    marginBottom: 20,
+    flexDirection: "row", justifyContent: "space-between", alignItems: "baseline",
+    paddingHorizontal: 20, marginBottom: 20,
   },
-  sectionTitle: {
-    fontSize: 22,
-    fontWeight: "700",
-    letterSpacing: -0.5,
-  },
-  seeAllButton: {
-    paddingVertical: 4,
-    paddingHorizontal: 4,
-  },
-  seeAllText: {
-    fontSize: 14,
-    fontWeight: "600",
-  },
-  loadingContainer: {
-    padding: 40,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  categoryScroll: {
-    paddingHorizontal: 20,
-  },
-  categoryCard: {
-    alignItems: "center",
-    width: 80,
-  },
+  sectionTitle: { fontSize: 22, fontWeight: "700", letterSpacing: -0.5 },
+  seeAllButton: { paddingVertical: 4, paddingHorizontal: 4 },
+  seeAllText: { fontSize: 14, fontWeight: "600" },
+  loadingContainer: { padding: 40, alignItems: "center", justifyContent: "center" },
+  categoryScroll: { paddingHorizontal: 20 },
+  categoryCard: { alignItems: "center", width: 80 },
   categoryIcon: {
-    width: 72,
-    height: 72,
-    borderRadius: 24,
-    alignItems: "center",
-    justifyContent: "center",
-    marginBottom: 10,
-    overflow: "hidden",
+    width: 72, height: 72, borderRadius: 24, alignItems: "center",
+    justifyContent: "center", marginBottom: 10, overflow: "hidden",
   },
-  categoryImage: {
-    width: "100%",
-    height: "100%",
-  },
-  categoryName: {
-    fontSize: 13,
-    fontWeight: "600",
-    textAlign: "center",
-  },
+  categoryImage: { width: "100%", height: "100%" },
+  categoryName: { fontSize: 13, fontWeight: "600", textAlign: "center" },
   b2bBanner: {
-    flexDirection: "row",
-    alignItems: "center",
-    marginHorizontal: 20,
-    padding: 20,
-    borderRadius: 24,
-    overflow: "hidden",
-    shadowColor: "#f97316",
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.25,
-    shadowRadius: 16,
-    elevation: 4,
+    flexDirection: "row", alignItems: "center", marginHorizontal: 20,
+    padding: 20, borderRadius: 24, overflow: "hidden",
+    shadowColor: "#f97316", shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.25, shadowRadius: 16, elevation: 4,
   },
   b2bDecorCircle: {
-    position: "absolute",
-    width: 160,
-    height: 160,
-    borderRadius: 80,
-    backgroundColor: "rgba(255,255,255,0.10)",
-    top: -60,
-    right: -40,
+    position: "absolute", width: 160, height: 160, borderRadius: 80,
+    backgroundColor: "rgba(255,255,255,0.10)", top: -60, right: -40,
   },
   b2bDecorCircleSmall: {
-    position: "absolute",
-    width: 80,
-    height: 80,
-    borderRadius: 40,
-    backgroundColor: "rgba(255,255,255,0.08)",
-    bottom: -30,
-    left: 100,
+    position: "absolute", width: 80, height: 80, borderRadius: 40,
+    backgroundColor: "rgba(255,255,255,0.08)", bottom: -30, left: 100,
   },
   b2bIconContainer: {
-    width: 52,
-    height: 52,
-    borderRadius: 16,
-    alignItems: "center",
-    justifyContent: "center",
-    marginRight: 14,
-    backgroundColor: "rgba(255,255,255,0.20)",
+    width: 52, height: 52, borderRadius: 16, alignItems: "center",
+    justifyContent: "center", marginRight: 14, backgroundColor: "rgba(255,255,255,0.20)",
   },
-  b2bContent: {
-    flex: 1,
-    marginRight: 12,
-  },
+  b2bContent: { flex: 1, marginRight: 12 },
   b2bEyebrow: {
-    fontSize: 10,
-    fontWeight: "700",
-    letterSpacing: 1.2,
-    color: "rgba(255,255,255,0.85)",
-    marginBottom: 4,
+    fontSize: 10, fontWeight: "700", letterSpacing: 1.2,
+    color: "rgba(255,255,255,0.85)", marginBottom: 4,
   },
-  b2bTitle: {
-    fontSize: 18,
-    fontWeight: "800",
-    marginBottom: 4,
-    letterSpacing: -0.3,
-    color: "#ffffff",
-  },
-  b2bDesc: {
-    fontSize: 13,
-    lineHeight: 18,
-    color: "rgba(255,255,255,0.90)",
-  },
+  b2bTitle: { fontSize: 18, fontWeight: "800", marginBottom: 4, letterSpacing: -0.3, color: "#ffffff" },
+  b2bDesc: { fontSize: 13, lineHeight: 18, color: "rgba(255,255,255,0.90)" },
   b2bArrow: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: "rgba(255,255,255,0.20)",
+    width: 36, height: 36, borderRadius: 18, alignItems: "center",
+    justifyContent: "center", backgroundColor: "rgba(255,255,255,0.20)",
   },
-  featuredScroll: {
-    paddingHorizontal: 20,
-  },
+  featuredScroll: { paddingHorizontal: 20 },
   recentGrid: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    justifyContent: "space-between",
-    paddingHorizontal: 20,
+    flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", paddingHorizontal: 20,
   },
   recentProductCard: {
-    width: "48%",
-    borderWidth: 1,
-    borderRadius: 20,
-    overflow: "hidden",
-    marginBottom: 16,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.05,
-    shadowRadius: 12,
-    elevation: 2,
+    width: "48%", borderWidth: 1, borderRadius: 20, overflow: "hidden", marginBottom: 16,
+    shadowColor: "#000", shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.05, shadowRadius: 12, elevation: 2,
   },
-  recentProductImage: {
-    width: "100%",
-    height: 160,
-  },
+  recentProductImage: { width: "100%", height: 160 },
   featuredProductCard: {
-    width: 280,
-    borderWidth: 1,
-    borderRadius: 20,
-    overflow: "hidden",
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.05,
-    shadowRadius: 12,
-    elevation: 2,
+    width: 280, borderWidth: 1, borderRadius: 20, overflow: "hidden",
+    shadowColor: "#000", shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.05, shadowRadius: 12, elevation: 2,
   },
-  featuredImageWrap: {
-    position: "relative",
-  },
-  featuredProductImage: {
-    width: "100%",
-    height: 240,
-  },
-  featuredProductInfo: {
-    padding: 16,
-  },
-  featuredProductName: {
-    fontSize: 16,
-    fontWeight: "600",
-    marginBottom: 12,
-    lineHeight: 22,
-  },
-  featuredProductBottom: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-  },
-  featuredProductPrice: {
-    fontSize: 20,
-    fontWeight: "800",
-  },
-  addButton: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    alignItems: "center",
-    justifyContent: "center",
-  },
+  featuredImageWrap: { position: "relative" },
+  featuredProductImage: { width: "100%", height: 240 },
+  featuredProductInfo: { padding: 16 },
+  featuredProductName: { fontSize: 16, fontWeight: "600", marginBottom: 12, lineHeight: 22 },
+  featuredProductBottom: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
+  featuredProductPrice: { fontSize: 20, fontWeight: "800" },
+  addButton: { width: 32, height: 32, borderRadius: 16, alignItems: "center", justifyContent: "center" },
 });

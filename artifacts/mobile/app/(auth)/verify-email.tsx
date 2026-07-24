@@ -1,4 +1,4 @@
-import React, { useState, useRef } from "react";
+import React, { useState } from "react";
 import {
   View,
   Text,
@@ -13,11 +13,13 @@ import { router, useLocalSearchParams } from "expo-router";
 import { useResendOtp } from "@workspace/api-client-react";
 import { useColors } from "@/hooks/useColors";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useI18n } from "@/lib/i18n-context";
 
 export default function VerifyEmailScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
   const { user_id, email, otp_code } = useLocalSearchParams<{ user_id: string; email: string; otp_code?: string }>();
+  const { t } = useI18n();
 
   const [code, setCode] = useState(otp_code ?? "");
   const [error, setError] = useState("");
@@ -28,7 +30,7 @@ export default function VerifyEmailScreen() {
 
   const handleVerify = async () => {
     if (!code || code.length < 6) {
-      setError("Please enter the 6-digit code sent to your email");
+      setError(t("enter_6digit"));
       return;
     }
     setError("");
@@ -43,7 +45,7 @@ export default function VerifyEmailScreen() {
       });
       const data = await res.json();
       if (!res.ok) {
-        setError(data.error ?? "Invalid or expired code. Please try again.");
+        setError(data.error ?? t("invalid_expired_code"));
       } else {
         router.replace({
           pathname: "/(auth)/login",
@@ -51,7 +53,7 @@ export default function VerifyEmailScreen() {
         });
       }
     } catch {
-      setError("Network error. Please check your connection and try again.");
+      setError(t("network_error"));
     } finally {
       setIsVerifying(false);
     }
@@ -68,7 +70,7 @@ export default function VerifyEmailScreen() {
           const newOtp = (data as any).otp_code;
           if (newOtp) setCode(String(newOtp));
         },
-        onError: () => setError("Failed to resend code. Please try again."),
+        onError: () => setError(t("failed_send_code")),
       }
     );
   };
@@ -85,17 +87,16 @@ export default function VerifyEmailScreen() {
         ]}
       >
         <Text style={[styles.emoji]}>📧</Text>
-        <Text style={[styles.title, { color: colors.foreground }]}>Verify your email</Text>
+        <Text style={[styles.title, { color: colors.foreground }]}>{t("verify_email_title")}</Text>
         <Text style={[styles.subtitle, { color: colors.mutedForeground }]}>
-          Enter the 6-digit code for{"\n"}
+          {t("code_for_text")}{"\n"}
           <Text style={{ color: colors.foreground, fontWeight: "600" }}>{email}</Text>
         </Text>
 
         {otp_code ? (
           <View style={[styles.infoBanner, { backgroundColor: "#eff6ff", borderColor: "#bfdbfe" }]}>
             <Text style={{ color: "#1e40af", fontSize: 13, textAlign: "center", lineHeight: 18 }}>
-              ℹ️ Your code has been pre-filled below.{"\n"}
-              Once email is configured, it will be sent to your inbox instead.
+              ℹ️ {t("code_pre_filled")}
             </Text>
           </View>
         ) : null}
@@ -105,7 +106,7 @@ export default function VerifyEmailScreen() {
         ) : null}
         {resent ? (
           <Text style={[styles.success, { color: "#16a34a" }]}>
-            {code ? "New code pre-filled below." : "A new code has been sent to your email."}
+            {code ? t("new_code_pre_filled") : t("new_code_sent")}
           </Text>
         ) : null}
 
@@ -130,7 +131,7 @@ export default function VerifyEmailScreen() {
           {isVerifying ? (
             <ActivityIndicator color={colors.primaryForeground} />
           ) : (
-            <Text style={[styles.buttonText, { color: colors.primaryForeground }]}>Verify Email</Text>
+            <Text style={[styles.buttonText, { color: colors.primaryForeground }]}>{t("verify_email_btn")}</Text>
           )}
         </Pressable>
 
@@ -143,14 +144,14 @@ export default function VerifyEmailScreen() {
             <ActivityIndicator size="small" color={colors.primary} />
           ) : (
             <Text style={[styles.resendText, { color: colors.mutedForeground }]}>
-              Didn't receive it?{" "}
-              <Text style={{ color: colors.primary, fontWeight: "600" }}>Resend code</Text>
+              {t("didnt_receive")}{" "}
+              <Text style={{ color: colors.primary, fontWeight: "600" }}>{t("resend_code")}</Text>
             </Text>
           )}
         </Pressable>
 
         <Text style={[styles.note, { color: colors.mutedForeground }]}>
-          After verification your account will be reviewed by our team. You'll be able to sign in once approved.
+          {t("after_verify_note")}
         </Text>
       </View>
     </KeyboardAvoidingView>

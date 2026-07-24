@@ -8,11 +8,13 @@ import { useGetB2bVendor, getGetB2bVendorQueryKey, useListProducts, getListProdu
 import { resolveImageUrl } from "@/lib/media";
 import { EmptyState } from "@/components/EmptyState";
 import { Feather } from "@expo/vector-icons";
+import { useI18n } from "@/lib/i18n-context";
 
 export default function B2bVendorDetailScreen() {
   const { id } = useLocalSearchParams();
   const vendorId = Number(id);
   const colors = useColors();
+  const { t } = useI18n();
 
   const { data: vendor, isLoading: isVendorLoading } = useGetB2bVendor(vendorId, {
     query: {
@@ -43,7 +45,7 @@ export default function B2bVendorDetailScreen() {
   if (!vendor) {
     return (
       <View style={[styles.centerContainer, { backgroundColor: colors.background }]}>
-        <Text style={{ color: colors.destructive }}>Vendor not found</Text>
+        <Text style={{ color: colors.destructive }}>{t("b2b_vendor_not_found")}</Text>
       </View>
     );
   }
@@ -58,9 +60,11 @@ export default function B2bVendorDetailScreen() {
         />
         <View style={styles.productInfo}>
           <Text style={[styles.productName, { color: colors.foreground }]} numberOfLines={2}>{item.name}</Text>
-          <Text style={[styles.productPrice, { color: colors.primary }]}>${item.price.toFixed(2)} / unit</Text>
+          <Text style={[styles.productPrice, { color: colors.primary }]}>${item.price.toFixed(2)} {t("per_unit")}</Text>
           {item.moq && (
-             <Text style={[styles.moqText, { color: colors.mutedForeground }]}>MOQ: {item.moq} units</Text>
+             <Text style={[styles.moqText, { color: colors.mutedForeground }]}>
+               {t("moq_label")} {item.moq} {t("moq_units")}
+             </Text>
           )}
         </View>
       </Pressable>
@@ -80,12 +84,14 @@ export default function B2bVendorDetailScreen() {
         <View style={styles.metaRow}>
           <View style={styles.metaBadge}>
              <Feather name="briefcase" size={14} color={colors.mutedForeground} style={{ marginRight: 4 }} />
-             <Text style={[styles.metaText, { color: colors.mutedForeground }]}>{vendor.industry || "Wholesale"}</Text>
+             <Text style={[styles.metaText, { color: colors.mutedForeground }]}>
+               {vendor.industry || t("b2b_wholesale")}
+             </Text>
           </View>
           {vendor.verified && (
              <View style={styles.metaBadge}>
                 <Feather name="check-circle" size={14} color={colors.success} style={{ marginRight: 4 }} />
-                <Text style={[styles.metaText, { color: colors.success }]}>Verified Vendor</Text>
+                <Text style={[styles.metaText, { color: colors.success }]}>{t("b2b_verified_vendor")}</Text>
              </View>
           )}
         </View>
@@ -102,8 +108,8 @@ export default function B2bVendorDetailScreen() {
       ) : !productsData?.products || productsData.products.length === 0 ? (
         <EmptyState 
           icon="box" 
-          title="No wholesale products" 
-          description="This vendor hasn't listed any B2B products yet." 
+          title={t("b2b_no_products")}
+          description={t("b2b_no_products_desc")}
         />
       ) : (
         <FlatList
@@ -111,9 +117,7 @@ export default function B2bVendorDetailScreen() {
           keyExtractor={(item) => item.id.toString()}
           renderItem={renderItem}
           numColumns={2}
-          contentContainerStyle={{
-            padding: 16,
-          }}
+          contentContainerStyle={{ padding: 16 }}
           columnWrapperStyle={{ gap: 12 }}
           ItemSeparatorComponent={() => <View style={{ height: 12 }} />}
         />
@@ -123,77 +127,25 @@ export default function B2bVendorDetailScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
-  centerContainer: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  header: {
-    padding: 24,
-    alignItems: "center",
-    borderBottomWidth: 1,
-  },
+  container: { flex: 1 },
+  centerContainer: { flex: 1, alignItems: "center", justifyContent: "center" },
+  header: { padding: 24, alignItems: "center", borderBottomWidth: 1 },
   avatar: {
-    width: 80,
-    height: 80,
-    borderRadius: 40,
-    alignItems: "center",
-    justifyContent: "center",
-    marginBottom: 16,
+    width: 80, height: 80, borderRadius: 40,
+    alignItems: "center", justifyContent: "center", marginBottom: 16,
   },
-  vendorName: {
-    fontSize: 24,
-    fontWeight: "700",
-    marginBottom: 12,
-  },
+  vendorName: { fontSize: 24, fontWeight: "700", marginBottom: 12 },
   metaRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    flexWrap: "wrap",
-    marginBottom: 12,
-    gap: 12,
+    flexDirection: "row", alignItems: "center", justifyContent: "center",
+    flexWrap: "wrap", marginBottom: 12, gap: 12,
   },
-  metaBadge: {
-    flexDirection: "row",
-    alignItems: "center",
-  },
-  metaText: {
-    fontSize: 14,
-    fontWeight: "500",
-  },
-  description: {
-    fontSize: 14,
-    textAlign: "center",
-    lineHeight: 20,
-  },
-  productCard: {
-    flex: 1,
-    borderWidth: 1,
-    borderRadius: 12,
-    overflow: "hidden",
-  },
-  productImage: {
-    width: "100%",
-    aspectRatio: 1,
-  },
-  productInfo: {
-    padding: 12,
-  },
-  productName: {
-    fontSize: 14,
-    marginBottom: 4,
-    fontWeight: "500",
-  },
-  productPrice: {
-    fontSize: 16,
-    fontWeight: "700",
-    marginBottom: 4,
-  },
-  moqText: {
-    fontSize: 12,
-  },
+  metaBadge: { flexDirection: "row", alignItems: "center" },
+  metaText: { fontSize: 14, fontWeight: "500" },
+  description: { fontSize: 14, textAlign: "center", lineHeight: 20 },
+  productCard: { flex: 1, borderWidth: 1, borderRadius: 12, overflow: "hidden" },
+  productImage: { width: "100%", aspectRatio: 1 },
+  productInfo: { padding: 12 },
+  productName: { fontSize: 14, marginBottom: 4, fontWeight: "500" },
+  productPrice: { fontSize: 16, fontWeight: "700", marginBottom: 4 },
+  moqText: { fontSize: 12 },
 });

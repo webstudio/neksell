@@ -6,9 +6,11 @@ import { useColors } from "@/hooks/useColors";
 import { useListB2bVendors, getListB2bVendorsQueryKey } from "@workspace/api-client-react";
 import { EmptyState } from "@/components/EmptyState";
 import { Feather } from "@expo/vector-icons";
+import { useI18n } from "@/lib/i18n-context";
 
 export default function B2bVendorsScreen() {
   const colors = useColors();
+  const { t } = useI18n();
 
   const { data, isLoading } = useListB2bVendors({ limit: 50 }, {
     query: {
@@ -28,7 +30,9 @@ export default function B2bVendorsScreen() {
           <Text style={[styles.vendorName, { color: colors.foreground }]} numberOfLines={1}>{item.company_name}</Text>
           <View style={styles.vendorMeta}>
              <Feather name="briefcase" size={14} color={colors.mutedForeground} style={{ marginRight: 4 }} />
-             <Text style={[styles.vendorIndustry, { color: colors.mutedForeground }]}>{item.industry || "General Wholesale"}</Text>
+             <Text style={[styles.vendorIndustry, { color: colors.mutedForeground }]}>
+               {item.industry || t("b2b_general_wholesale")}
+             </Text>
           </View>
         </View>
         <Feather name="chevron-right" size={20} color={colors.mutedForeground} />
@@ -45,17 +49,15 @@ export default function B2bVendorsScreen() {
       ) : !data?.vendors || data.vendors.length === 0 ? (
         <EmptyState 
           icon="briefcase" 
-          title="No vendors found" 
-          description="We're currently onboarding new wholesale vendors." 
+          title={t("b2b_no_vendors")}
+          description={t("b2b_no_vendors_desc")}
         />
       ) : (
         <FlatList
           data={data.vendors}
           keyExtractor={(item) => item.id.toString()}
           renderItem={renderItem}
-          contentContainerStyle={{
-            padding: 16,
-          }}
+          contentContainerStyle={{ padding: 16 }}
           ItemSeparatorComponent={() => <View style={{ height: 12 }} />}
         />
       )}
@@ -64,43 +66,17 @@ export default function B2bVendorsScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
-  centerContainer: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
-  },
+  container: { flex: 1 },
+  centerContainer: { flex: 1, alignItems: "center", justifyContent: "center" },
   vendorCard: {
-    flexDirection: "row",
-    alignItems: "center",
-    padding: 16,
-    borderWidth: 1,
-    borderRadius: 12,
+    flexDirection: "row", alignItems: "center", padding: 16, borderWidth: 1, borderRadius: 12,
   },
   avatar: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
-    alignItems: "center",
-    justifyContent: "center",
-    marginRight: 16,
+    width: 48, height: 48, borderRadius: 24,
+    alignItems: "center", justifyContent: "center", marginRight: 16,
   },
-  vendorInfo: {
-    flex: 1,
-    marginRight: 16,
-  },
-  vendorName: {
-    fontSize: 16,
-    fontWeight: "600",
-    marginBottom: 4,
-  },
-  vendorMeta: {
-    flexDirection: "row",
-    alignItems: "center",
-  },
-  vendorIndustry: {
-    fontSize: 14,
-  },
+  vendorInfo: { flex: 1, marginRight: 16 },
+  vendorName: { fontSize: 16, fontWeight: "600", marginBottom: 4 },
+  vendorMeta: { flexDirection: "row", alignItems: "center" },
+  vendorIndustry: { fontSize: 14 },
 });

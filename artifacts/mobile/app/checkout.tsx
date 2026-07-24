@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { View, Text, StyleSheet, ScrollView, TextInput, Pressable, ActivityIndicator, Platform, Alert } from "react-native";
+import { View, Text, StyleSheet, Pressable, ActivityIndicator, Platform, TextInput } from "react-native";
 import { router } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Feather } from "@expo/vector-icons";
@@ -8,6 +8,7 @@ import * as Haptics from "expo-haptics";
 
 import { useColors } from "@/hooks/useColors";
 import { useAuth } from "@/lib/auth-context";
+import { useI18n } from "@/lib/i18n-context";
 import { AuthPrompt } from "@/components/AuthPrompt";
 import { KeyboardAwareScrollViewCompat } from "@/components/KeyboardAwareScrollViewCompat";
 import { 
@@ -23,6 +24,7 @@ export default function CheckoutScreen() {
   const insets = useSafeAreaInsets();
   const { isAuthenticated } = useAuth();
   const queryClient = useQueryClient();
+  const { t } = useI18n();
 
   const [fullName, setFullName] = useState("");
   const [line1, setLine1] = useState("");
@@ -43,10 +45,10 @@ export default function CheckoutScreen() {
   });
 
   const ALL_METHODS = [
-    { value: "card",          label: "💳 Card (Stripe)" },
-    { value: "paypal",        label: "🅿️ PayPal" },
-    { value: "bank_transfer", label: "🏦 Bank Transfer" },
-    { value: "cod",           label: "💵 Cash on Delivery" },
+    { value: "card",          label: t("payment_card") },
+    { value: "paypal",        label: t("payment_paypal") },
+    { value: "bank_transfer", label: t("payment_bank_transfer") },
+    { value: "cod",           label: t("payment_cod") },
   ];
 
   const enabledMethods = paymentSettings
@@ -87,7 +89,7 @@ export default function CheckoutScreen() {
         router.replace(`/order/${data.id}`);
       },
       onError: () => {
-        setError("Failed to create order. Please try again.");
+        setError(t("failed_create_order"));
       }
     }
   });
@@ -96,12 +98,12 @@ export default function CheckoutScreen() {
     setError("");
     
     if (!fullName || !line1 || !city || !zip || !country) {
-      setError("Please fill in all shipping details");
+      setError(t("fill_shipping"));
       return;
     }
 
     if (!cart?.items || cart.items.length === 0) {
-      setError("Your cart is empty");
+      setError(t("cart_is_empty"));
       return;
     }
 
@@ -128,8 +130,8 @@ export default function CheckoutScreen() {
     return (
       <View style={[styles.container, { backgroundColor: colors.background }]}>
         <AuthPrompt
-          title="Sign in to check out"
-          description="You need to be signed in to place an order."
+          title={t("sign_in_checkout")}
+          description={t("sign_in_checkout_desc")}
         />
       </View>
     );
@@ -153,21 +155,21 @@ export default function CheckoutScreen() {
         contentContainerStyle={{ padding: 16, paddingBottom: insets.bottom + 100 }}
         bottomOffset={20}
       >
-        <Text style={[styles.sectionTitle, { color: colors.foreground }]}>Shipping Address</Text>
+        <Text style={[styles.sectionTitle, { color: colors.foreground }]}>{t("shipping_address")}</Text>
         
         {error ? <Text style={[styles.error, { color: colors.destructive }]}>{error}</Text> : null}
 
         <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.border }]}>
           <TextInput
             style={[styles.input, { borderColor: colors.border, color: colors.foreground }]}
-            placeholder="Full Name"
+            placeholder={t("full_name")}
             placeholderTextColor={colors.mutedForeground}
             value={fullName}
             onChangeText={setFullName}
           />
           <TextInput
             style={[styles.input, { borderColor: colors.border, color: colors.foreground }]}
-            placeholder="Address Line 1"
+            placeholder={t("address_line1")}
             placeholderTextColor={colors.mutedForeground}
             value={line1}
             onChangeText={setLine1}
@@ -175,14 +177,14 @@ export default function CheckoutScreen() {
           <View style={styles.row}>
             <TextInput
               style={[styles.input, styles.flex1, { borderColor: colors.border, color: colors.foreground, marginRight: 8 }]}
-              placeholder="City"
+              placeholder={t("city")}
               placeholderTextColor={colors.mutedForeground}
               value={city}
               onChangeText={setCity}
             />
             <TextInput
               style={[styles.input, styles.flex1, { borderColor: colors.border, color: colors.foreground, marginLeft: 8 }]}
-              placeholder="ZIP Code"
+              placeholder={t("zip_postal")}
               placeholderTextColor={colors.mutedForeground}
               value={zip}
               onChangeText={setZip}
@@ -190,24 +192,24 @@ export default function CheckoutScreen() {
           </View>
           <TextInput
             style={[styles.input, { borderColor: colors.border, color: colors.foreground }]}
-            placeholder="Country"
+            placeholder={t("country_field")}
             placeholderTextColor={colors.mutedForeground}
             value={country}
             onChangeText={setCountry}
           />
         </View>
 
-        <Text style={[styles.sectionTitle, { color: colors.foreground, marginTop: 24 }]}>Payment Method</Text>
+        <Text style={[styles.sectionTitle, { color: colors.foreground, marginTop: 24 }]}>{t("payment_method")}</Text>
         <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.border }]}>
           {!paymentSettings ? (
             <View style={styles.paymentOption}>
               <ActivityIndicator size="small" color={colors.primary} />
-              <Text style={[styles.paymentText, { color: colors.mutedForeground }]}>Loading payment methods…</Text>
+              <Text style={[styles.paymentText, { color: colors.mutedForeground }]}>{t("loading_payments")}</Text>
             </View>
           ) : enabledMethods.length === 0 ? (
             <View style={styles.paymentOption}>
               <Feather name="alert-circle" size={20} color={colors.mutedForeground} />
-              <Text style={[styles.paymentText, { color: colors.mutedForeground }]}>No payment methods available</Text>
+              <Text style={[styles.paymentText, { color: colors.mutedForeground }]}>{t("no_payment_available")}</Text>
             </View>
           ) : (
             enabledMethods.map((opt, index) => (
@@ -229,23 +231,23 @@ export default function CheckoutScreen() {
           )}
         </View>
 
-        <Text style={[styles.sectionTitle, { color: colors.foreground, marginTop: 24 }]}>Order Summary</Text>
+        <Text style={[styles.sectionTitle, { color: colors.foreground, marginTop: 24 }]}>{t("order_summary")}</Text>
         <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.border }]}>
           <View style={styles.summaryRow}>
-            <Text style={{ color: colors.mutedForeground }}>Subtotal ({cart.item_count} items)</Text>
+            <Text style={{ color: colors.mutedForeground }}>{t("subtotal")} ({cart.item_count})</Text>
             <Text style={{ color: colors.foreground }}>${subtotal.toFixed(2)}</Text>
           </View>
           <View style={styles.summaryRow}>
-            <Text style={{ color: colors.mutedForeground }}>Shipping</Text>
-            <Text style={{ color: colors.foreground }}>{shippingCost === 0 ? "Free" : `$${shippingCost.toFixed(2)}`}</Text>
+            <Text style={{ color: colors.mutedForeground }}>{t("shipping")}</Text>
+            <Text style={{ color: colors.foreground }}>{shippingCost === 0 ? t("free_shipping") : `$${shippingCost.toFixed(2)}`}</Text>
           </View>
           <View style={[styles.divider, { backgroundColor: colors.border, marginVertical: 12 }]} />
           <View style={styles.summaryRow}>
-            <Text style={[styles.totalLabel, { color: colors.foreground }]}>Estimated Total</Text>
+            <Text style={[styles.totalLabel, { color: colors.foreground }]}>{t("estimated_total")}</Text>
             <Text style={[styles.totalValue, { color: colors.primary }]}>${estimatedTotal.toFixed(2)}</Text>
           </View>
           <Text style={{ color: colors.mutedForeground, fontSize: 12, marginTop: 4 }}>
-            Taxes and discounts, if applicable, are calculated at order confirmation.
+            {t("taxes_note")}
           </Text>
         </View>
       </KeyboardAwareScrollViewCompat>
@@ -259,7 +261,7 @@ export default function CheckoutScreen() {
           {createOrderMutation.isPending ? (
             <ActivityIndicator color={colors.primaryForeground} />
           ) : (
-            <Text style={[styles.placeOrderText, { color: colors.primaryForeground }]}>Place Order</Text>
+            <Text style={[styles.placeOrderText, { color: colors.primaryForeground }]}>{t("place_order")}</Text>
           )}
         </Pressable>
       </View>

@@ -12,18 +12,20 @@ import { useRegister } from "@workspace/api-client-react";
 import { useColors } from "@/hooks/useColors";
 import { KeyboardAwareScrollViewCompat } from "@/components/KeyboardAwareScrollViewCompat";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useI18n } from "@/lib/i18n-context";
 
 type Role = "buyer" | "seller" | "affiliate";
-
-const ROLES: { key: Role; label: string; icon: string; desc: string }[] = [
-  { key: "buyer",     label: "Buyer",     icon: "🛍️", desc: "Shop products" },
-  { key: "seller",   label: "Seller",    icon: "🏪", desc: "Sell products" },
-  { key: "affiliate", label: "Affiliate", icon: "🤝", desc: "Earn commissions" },
-];
 
 export default function RegisterScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
+  const { t } = useI18n();
+
+  const ROLES: { key: Role; label: string; icon: string; desc: string }[] = [
+    { key: "buyer",     label: t("buyer_role"),     icon: "🛍️", desc: t("shop_products") },
+    { key: "seller",   label: t("seller_role"),    icon: "🏪", desc: t("sell_products") },
+    { key: "affiliate", label: t("affiliate_role"), icon: "🤝", desc: t("earn_commissions") },
+  ];
 
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -38,15 +40,15 @@ export default function RegisterScreen() {
   const handleRegister = () => {
     setError("");
     if (!name.trim() || !email.trim() || !password) {
-      setError("Please fill in all fields");
+      setError(t("fill_all_fields"));
       return;
     }
     if (password.length < 6) {
-      setError("Password must be at least 6 characters");
+      setError(t("password_min"));
       return;
     }
     if (role === "seller" && !businessName.trim()) {
-      setError("Business name is required for sellers");
+      setError(t("business_name_required"));
       return;
     }
 
@@ -71,9 +73,9 @@ export default function RegisterScreen() {
         onError: (err: any) => {
           const msg = err?.response?.data?.error ?? err?.message ?? "";
           if (msg.toLowerCase().includes("already registered") || msg.toLowerCase().includes("in use")) {
-            setError("An account with this email already exists.");
+            setError(t("email_in_use"));
           } else {
-            setError(msg || "Failed to create account. Please try again.");
+            setError(msg || t("register_failed"));
           }
         },
       }
@@ -90,25 +92,23 @@ export default function RegisterScreen() {
       }}
       bottomOffset={20}
     >
-      <Text style={[styles.title, { color: colors.foreground }]}>Create Account</Text>
-      <Text style={[styles.subtitle, { color: colors.mutedForeground }]}>Join NekSell today</Text>
+      <Text style={[styles.title, { color: colors.foreground }]}>{t("create_account")}</Text>
+      <Text style={[styles.subtitle, { color: colors.mutedForeground }]}>{t("join_today")}</Text>
 
       {error ? <Text style={[styles.error, { color: colors.destructive }]}>{error}</Text> : null}
 
-      {/* Full Name */}
       <TextInput
         style={[styles.input, { backgroundColor: colors.card, borderColor: colors.border, color: colors.foreground }]}
-        placeholder="Full Name"
+        placeholder={t("full_name_ph")}
         placeholderTextColor={colors.mutedForeground}
         value={name}
         onChangeText={setName}
         autoCapitalize="words"
       />
 
-      {/* Email */}
       <TextInput
         style={[styles.input, { backgroundColor: colors.card, borderColor: colors.border, color: colors.foreground }]}
-        placeholder="Email"
+        placeholder={t("email")}
         placeholderTextColor={colors.mutedForeground}
         keyboardType="email-address"
         autoCapitalize="none"
@@ -116,11 +116,10 @@ export default function RegisterScreen() {
         onChangeText={setEmail}
       />
 
-      {/* Password */}
       <View style={[styles.input, styles.passwordRow, { backgroundColor: colors.card, borderColor: colors.border }]}>
         <TextInput
           style={{ flex: 1, fontSize: 16, color: colors.foreground }}
-          placeholder="Password"
+          placeholder={t("password")}
           placeholderTextColor={colors.mutedForeground}
           secureTextEntry={!showPassword}
           value={password}
@@ -131,8 +130,7 @@ export default function RegisterScreen() {
         </Pressable>
       </View>
 
-      {/* Role selector */}
-      <Text style={[styles.label, { color: colors.foreground }]}>I am a…</Text>
+      <Text style={[styles.label, { color: colors.foreground }]}>{t("i_am_a")}</Text>
       <View style={styles.roleRow}>
         {ROLES.map((r) => {
           const selected = role === r.key;
@@ -160,11 +158,10 @@ export default function RegisterScreen() {
         })}
       </View>
 
-      {/* Business name — only for sellers */}
       {role === "seller" ? (
         <TextInput
           style={[styles.input, { backgroundColor: colors.card, borderColor: colors.border, color: colors.foreground }]}
-          placeholder="Business Name"
+          placeholder={t("business_name_ph")}
           placeholderTextColor={colors.mutedForeground}
           value={businessName}
           onChangeText={setBusinessName}
@@ -180,15 +177,15 @@ export default function RegisterScreen() {
         {registerMutation.isPending ? (
           <ActivityIndicator color={colors.primaryForeground} />
         ) : (
-          <Text style={[styles.buttonText, { color: colors.primaryForeground }]}>Sign Up</Text>
+          <Text style={[styles.buttonText, { color: colors.primaryForeground }]}>{t("sign_up")}</Text>
         )}
       </Pressable>
 
       <View style={styles.footer}>
-        <Text style={{ color: colors.mutedForeground }}>Already have an account?</Text>
+        <Text style={{ color: colors.mutedForeground }}>{t("already_account")}</Text>
         <Link href="/(auth)/login" asChild>
           <Pressable>
-            <Text style={{ color: colors.primary, fontWeight: "600", marginLeft: 8 }}>Sign In</Text>
+            <Text style={{ color: colors.primary, fontWeight: "600", marginLeft: 8 }}>{t("sign_in")}</Text>
           </Pressable>
         </Link>
       </View>

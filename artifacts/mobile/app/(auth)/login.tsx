@@ -6,12 +6,14 @@ import { useLogin } from "@workspace/api-client-react";
 import { useColors } from "@/hooks/useColors";
 import { KeyboardAwareScrollViewCompat } from "@/components/KeyboardAwareScrollViewCompat";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useI18n } from "@/lib/i18n-context";
 
 export default function LoginScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
   const { signIn } = useAuth();
   const { verified } = useLocalSearchParams<{ verified?: string }>();
+  const { t } = useI18n();
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -24,7 +26,7 @@ export default function LoginScreen() {
     setError("");
     setUnverifiedUserId(null);
     if (!email || !password) {
-      setError("Please fill in all fields");
+      setError(t("fill_all_fields"));
       return;
     }
 
@@ -41,11 +43,11 @@ export default function LoginScreen() {
           const userId = body?.user_id;
           if (code === "EMAIL_UNVERIFIED") {
             setUnverifiedUserId(String(userId ?? ""));
-            setError("Please verify your email before signing in.");
+            setError(t("verify_email_before"));
           } else if (code === "PENDING_APPROVAL") {
-            setError("Your account is pending admin approval. You'll be notified once approved.");
+            setError(t("pending_approval_msg"));
           } else {
-            setError("Invalid email or password. Please try again.");
+            setError(t("invalid_credentials"));
           }
         },
       }
@@ -62,13 +64,13 @@ export default function LoginScreen() {
       }}
       bottomOffset={20}
     >
-      <Text style={[styles.title, { color: colors.foreground }]}>Welcome Back</Text>
-      <Text style={[styles.subtitle, { color: colors.mutedForeground }]}>Sign in to your account to continue</Text>
+      <Text style={[styles.title, { color: colors.foreground }]}>{t("welcome_back")}</Text>
+      <Text style={[styles.subtitle, { color: colors.mutedForeground }]}>{t("sign_in_desc")}</Text>
 
       {verified === "1" ? (
         <View style={[styles.successBanner, { backgroundColor: "#dcfce7", borderColor: "#86efac" }]}>
           <Text style={{ color: "#166534", fontSize: 14 }}>
-            ✅ Email verified! Your account is pending admin approval — you'll be notified once it's activated.
+            {t("email_verified_banner")}
           </Text>
         </View>
       ) : null}
@@ -85,7 +87,7 @@ export default function LoginScreen() {
                 })
               }
             >
-              <Text style={[styles.link, { color: colors.primary }]}>Tap here to verify your email →</Text>
+              <Text style={[styles.link, { color: colors.primary }]}>{t("tap_verify_email")}</Text>
             </Pressable>
           ) : null}
         </View>
@@ -96,7 +98,7 @@ export default function LoginScreen() {
           styles.input,
           { backgroundColor: colors.card, borderColor: colors.border, color: colors.foreground },
         ]}
-        placeholder="Email"
+        placeholder={t("email")}
         placeholderTextColor={colors.mutedForeground}
         keyboardType="email-address"
         autoCapitalize="none"
@@ -109,7 +111,7 @@ export default function LoginScreen() {
           styles.input,
           { backgroundColor: colors.card, borderColor: colors.border, color: colors.foreground },
         ]}
-        placeholder="Password"
+        placeholder={t("password")}
         placeholderTextColor={colors.mutedForeground}
         secureTextEntry
         value={password}
@@ -124,15 +126,15 @@ export default function LoginScreen() {
         {loginMutation.isPending ? (
           <ActivityIndicator color={colors.primaryForeground} />
         ) : (
-          <Text style={[styles.buttonText, { color: colors.primaryForeground }]}>Sign In</Text>
+          <Text style={[styles.buttonText, { color: colors.primaryForeground }]}>{t("sign_in")}</Text>
         )}
       </Pressable>
 
       <View style={styles.footer}>
-        <Text style={{ color: colors.mutedForeground }}>Don't have an account?</Text>
+        <Text style={{ color: colors.mutedForeground }}>{t("dont_have_account")}</Text>
         <Link href="/(auth)/register" asChild>
           <Pressable>
-            <Text style={{ color: colors.primary, fontWeight: "600", marginLeft: 8 }}>Sign Up</Text>
+            <Text style={{ color: colors.primary, fontWeight: "600", marginLeft: 8 }}>{t("sign_up")}</Text>
           </Pressable>
         </Link>
       </View>

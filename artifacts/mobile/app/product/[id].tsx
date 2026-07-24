@@ -10,6 +10,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useColors } from "@/hooks/useColors";
 import { resolveImageUrl } from "@/lib/media";
 import { useAuth } from "@/lib/auth-context";
+import { useI18n } from "@/lib/i18n-context";
 import { 
   useGetProduct, 
   getGetProductQueryKey,
@@ -26,6 +27,7 @@ export default function ProductDetailScreen() {
   const insets = useSafeAreaInsets();
   const { isAuthenticated } = useAuth();
   const queryClient = useQueryClient();
+  const { t } = useI18n();
 
   const [quantity, setQuantity] = useState(1);
 
@@ -56,9 +58,12 @@ export default function ProductDetailScreen() {
         const data = error?.data as { error?: string; code?: string; moq?: number } | null;
         const message =
           data?.code === "MOQ_NOT_MET"
-            ? data.error ?? `This is a bulk (B2B) product with a minimum order quantity of ${data?.moq ?? minQuantity} units.`
-            : data?.error ?? "Could not add this item to your cart. Please try again.";
-        Alert.alert(data?.code === "MOQ_NOT_MET" ? "Minimum Order Not Met" : "Add to Cart Failed", message);
+            ? data.error ?? `${t("moq_qty_error")} ${data?.moq ?? minQuantity} ${t("moq_qty_units")}`
+            : data?.error ?? t("add_cart_failed");
+        Alert.alert(
+          data?.code === "MOQ_NOT_MET" ? t("moq_not_met") : t("add_to_cart"),
+          message
+        );
       }
     }
   });
@@ -99,9 +104,9 @@ export default function ProductDetailScreen() {
   if (isError || !product) {
     return (
       <View style={[styles.centerContainer, { backgroundColor: colors.background }]}>
-        <Text style={{ color: colors.destructive }}>Failed to load product</Text>
+        <Text style={{ color: colors.destructive }}>{t("failed_load_product")}</Text>
         <Pressable style={styles.retryButton} onPress={() => router.back()}>
-          <Text style={{ color: colors.primary }}>Go Back</Text>
+          <Text style={{ color: colors.primary }}>{t("go_back")}</Text>
         </Pressable>
       </View>
     );
@@ -128,7 +133,9 @@ export default function ProductDetailScreen() {
 
           {product.is_b2b && product.moq && (
             <View style={[styles.b2bBadge, { backgroundColor: colors.secondary }]}>
-              <Text style={{ color: colors.secondaryForeground, fontWeight: "600" }}>Wholesale: Minimum Order {product.moq}</Text>
+              <Text style={{ color: colors.secondaryForeground, fontWeight: "600" }}>
+                {t("wholesale_min_order")} {product.moq}
+              </Text>
             </View>
           )}
 
@@ -142,16 +149,16 @@ export default function ProductDetailScreen() {
                 </View>
                 <View>
                   <Text style={{ color: colors.foreground, fontWeight: "600" }}>{product.seller.business_name}</Text>
-                  <Text style={{ color: colors.mutedForeground, fontSize: 12 }}>View Store</Text>
+                  <Text style={{ color: colors.mutedForeground, fontSize: 12 }}>{t("sold_by")}</Text>
                 </View>
                 <Feather name="chevron-right" size={20} color={colors.mutedForeground} style={{ marginLeft: "auto" }} />
               </Pressable>
             </Link>
           )}
 
-          <Text style={[styles.sectionTitle, { color: colors.foreground, marginTop: 24 }]}>Description</Text>
+          <Text style={[styles.sectionTitle, { color: colors.foreground, marginTop: 24 }]}>{t("description")}</Text>
           <Text style={[styles.description, { color: colors.mutedForeground }]}>
-            {product.description || "No description available."}
+            {product.description || t("no_desc")}
           </Text>
         </View>
       </ScrollView>
@@ -181,7 +188,7 @@ export default function ProductDetailScreen() {
           {addToCartMutation.isPending ? (
             <ActivityIndicator color={colors.primaryForeground} />
           ) : (
-            <Text style={[styles.addToCartText, { color: colors.primaryForeground }]}>Add to Cart</Text>
+            <Text style={[styles.addToCartText, { color: colors.primaryForeground }]}>{t("add_to_cart")}</Text>
           )}
         </Pressable>
       </View>

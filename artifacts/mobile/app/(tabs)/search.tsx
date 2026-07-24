@@ -10,12 +10,14 @@ import { useListProducts, getListProductsQueryKey } from "@workspace/api-client-
 import { resolveImageUrl } from "@/lib/media";
 import { EmptyState } from "@/components/EmptyState";
 import { B2BBadge } from "@/components/B2BBadge";
+import { useI18n } from "@/lib/i18n-context";
 
 export default function SearchScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
   const [searchQuery, setSearchQuery] = useState("");
   const [debouncedQuery, setDebouncedQuery] = useState("");
+  const { t } = useI18n();
 
   React.useEffect(() => {
     const timer = setTimeout(() => {
@@ -57,12 +59,12 @@ export default function SearchScreen() {
           backgroundColor: colors.background,
         }
       ]}>
-        <Text style={[styles.headerTitle, { color: colors.foreground }]}>Search</Text>
+        <Text style={[styles.headerTitle, { color: colors.foreground }]}>{t("tab_search")}</Text>
         <View style={[styles.searchBar, { backgroundColor: colors.card, borderColor: colors.border }]}>
           <Feather name="search" size={20} color={colors.mutedForeground} style={styles.searchIcon} />
           <TextInput
             style={[styles.searchInput, { color: colors.foreground }]}
-            placeholder="What are you looking for?"
+            placeholder={t("search_what")}
             placeholderTextColor={colors.mutedForeground}
             value={searchQuery}
             onChangeText={setSearchQuery}
@@ -87,8 +89,11 @@ export default function SearchScreen() {
       ) : data?.products?.length === 0 ? (
         <EmptyState 
           icon="search" 
-          title="No products found" 
-          description={debouncedQuery ? `We couldn't find anything matching "${debouncedQuery}"` : "Try searching for something else"}
+          title={t("no_products")}
+          description={debouncedQuery 
+            ? `${t("search_no_match")} "${debouncedQuery}"`
+            : t("search_try_other")
+          }
         />
       ) : (
         <FlatList
@@ -110,86 +115,26 @@ export default function SearchScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
-  header: {
-    paddingHorizontal: 20,
-    paddingBottom: 16,
-  },
-  headerTitle: {
-    fontSize: 32,
-    fontWeight: "800",
-    letterSpacing: -1,
-    marginBottom: 16,
-  },
+  container: { flex: 1 },
+  header: { paddingHorizontal: 20, paddingBottom: 16 },
+  headerTitle: { fontSize: 32, fontWeight: "800", letterSpacing: -1, marginBottom: 16 },
   searchBar: {
-    flexDirection: "row",
-    alignItems: "center",
-    height: 56,
-    borderRadius: 16,
-    paddingHorizontal: 16,
-    borderWidth: 1,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.03,
-    shadowRadius: 8,
-    elevation: 1,
+    flexDirection: "row", alignItems: "center", height: 56, borderRadius: 16,
+    paddingHorizontal: 16, borderWidth: 1,
+    shadowColor: "#000", shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.03, shadowRadius: 8, elevation: 1,
   },
-  searchIcon: {
-    marginRight: 12,
-  },
-  searchInput: {
-    flex: 1,
-    fontSize: 16,
-    fontWeight: "500",
-    height: "100%",
-  },
-  clearButton: {
-    padding: 4,
-  },
-  clearIconBg: {
-    width: 24,
-    height: 24,
-    borderRadius: 12,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  centerContainer: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
-  },
+  searchIcon: { marginRight: 12 },
+  searchInput: { flex: 1, fontSize: 16, fontWeight: "500", height: "100%" },
+  clearButton: { padding: 4 },
+  clearIconBg: { width: 24, height: 24, borderRadius: 12, alignItems: "center", justifyContent: "center" },
+  centerContainer: { flex: 1, alignItems: "center", justifyContent: "center" },
   productCard: {
-    flex: 1,
-    borderWidth: 1,
-    borderRadius: 20,
-    overflow: "hidden",
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.04,
-    shadowRadius: 12,
-    elevation: 2,
+    flex: 1, borderWidth: 1, borderRadius: 20, overflow: "hidden",
+    shadowColor: "#000", shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.04, shadowRadius: 12, elevation: 2,
   },
-  imageContainer: {
-    width: "100%",
-    aspectRatio: 1,
-  },
-  productImage: {
-    width: "100%",
-    height: "100%",
-  },
-  productInfo: {
-    padding: 16,
-  },
-  productName: {
-    fontSize: 14,
-    marginBottom: 8,
-    fontWeight: "600",
-    lineHeight: 20,
-  },
-  productPrice: {
-    fontSize: 18,
-    fontWeight: "800",
-  },
+  imageContainer: { width: "100%", aspectRatio: 1 },
+  productImage: { width: "100%", height: "100%" },
+  productInfo: { padding: 16 },
+  productName: { fontSize: 14, marginBottom: 8, fontWeight: "600", lineHeight: 20 },
+  productPrice: { fontSize: 18, fontWeight: "800" },
 });

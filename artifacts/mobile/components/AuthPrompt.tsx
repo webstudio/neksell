@@ -3,6 +3,7 @@ import { View, Text, StyleSheet, Pressable } from 'react-native';
 import { Link } from 'expo-router';
 import { useColors } from '@/hooks/useColors';
 import { EmptyState } from '@/components/EmptyState';
+import { useI18n } from '@/lib/i18n-context';
 
 interface AuthPromptProps {
   title: string;
@@ -11,6 +12,7 @@ interface AuthPromptProps {
 
 export function AuthPrompt({ title, description }: AuthPromptProps) {
   const colors = useColors();
+  const { t } = useI18n();
 
   return (
     <View style={styles.container}>
@@ -18,12 +20,12 @@ export function AuthPrompt({ title, description }: AuthPromptProps) {
       <View style={styles.actions}>
         <Link href="/(auth)/login" asChild>
           <Pressable style={StyleSheet.flatten([styles.button, { backgroundColor: colors.primary }])}>
-            <Text style={[styles.buttonText, { color: colors.primaryForeground }]}>Sign In</Text>
+            <Text style={[styles.buttonText, { color: colors.primaryForeground }]}>{t("sign_in")}</Text>
           </Pressable>
         </Link>
         <Link href="/(auth)/register" asChild>
           <Pressable style={StyleSheet.flatten([styles.buttonOutline, { borderColor: colors.border }])}>
-            <Text style={[styles.buttonOutlineText, { color: colors.foreground }]}>Create Account</Text>
+            <Text style={[styles.buttonOutlineText, { color: colors.foreground }]}>{t("create_account")}</Text>
           </Pressable>
         </Link>
       </View>

@@ -13,12 +13,14 @@ import { useGetCart, useRemoveFromCart, getGetCartQueryKey } from "@workspace/ap
 import { resolveImageUrl } from "@/lib/media";
 import { EmptyState } from "@/components/EmptyState";
 import { AuthPrompt } from "@/components/AuthPrompt";
+import { useI18n } from "@/lib/i18n-context";
 
 export default function CartScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
   const { isAuthenticated } = useAuth();
   const queryClient = useQueryClient();
+  const { t } = useI18n();
 
   const { data: cart, isLoading } = useGetCart({
     query: {
@@ -44,11 +46,11 @@ export default function CartScreen() {
     return (
       <View style={[styles.container, { backgroundColor: colors.background }]}>
         <View style={[styles.header, { paddingTop: Platform.OS === 'web' ? 67 : insets.top + 16 }]}>
-          <Text style={[styles.headerTitle, { color: colors.foreground }]}>Your Cart</Text>
+          <Text style={[styles.headerTitle, { color: colors.foreground }]}>{t("your_cart")}</Text>
         </View>
         <AuthPrompt 
-          title="Sign in to view cart" 
-          description="You need to be signed in to view and manage your shopping cart." 
+          title={t("sign_in_view_cart")}
+          description={t("sign_in_view_cart_desc")}
         />
       </View>
     );
@@ -65,7 +67,7 @@ export default function CartScreen() {
         <Text style={[styles.itemName, { color: colors.foreground }]} numberOfLines={2}>{item.product?.name}</Text>
         <Text style={[styles.itemPrice, { color: colors.primary }]}>${item.product?.price?.toFixed(2)}</Text>
         <View style={styles.itemQuantity}>
-          <Text style={{ color: colors.mutedForeground }}>Qty: {item.quantity}</Text>
+          <Text style={{ color: colors.mutedForeground }}>{t("qty_label")} {item.quantity}</Text>
         </View>
       </View>
       <Pressable 
@@ -89,7 +91,7 @@ export default function CartScreen() {
           borderBottomWidth: 1
         }
       ]}>
-        <Text style={[styles.headerTitle, { color: colors.foreground }]}>Your Cart</Text>
+        <Text style={[styles.headerTitle, { color: colors.foreground }]}>{t("your_cart")}</Text>
       </View>
 
       {isLoading ? (
@@ -99,8 +101,8 @@ export default function CartScreen() {
       ) : !cart || !cart.items || cart.items.length === 0 ? (
         <EmptyState 
           icon="shopping-cart" 
-          title="Your cart is empty" 
-          description="Looks like you haven't added anything to your cart yet." 
+          title={t("cart_empty")}
+          description={t("cart_empty_desc")}
         />
       ) : (
         <>
@@ -123,12 +125,14 @@ export default function CartScreen() {
             }
           ]}>
             <View style={styles.summaryRow}>
-              <Text style={[styles.summaryLabel, { color: colors.foreground }]}>Total ({cart.item_count} items)</Text>
+              <Text style={[styles.summaryLabel, { color: colors.foreground }]}>
+                {t("total_items")} ({cart.item_count})
+              </Text>
               <Text style={[styles.summaryValue, { color: colors.foreground }]}>${cart.total?.toFixed(2)}</Text>
             </View>
             <Link href="/checkout" asChild>
               <Pressable style={StyleSheet.flatten([styles.checkoutButton, { backgroundColor: colors.primary }])}>
-                <Text style={[styles.checkoutText, { color: colors.primaryForeground }]}>Proceed to Checkout</Text>
+                <Text style={[styles.checkoutText, { color: colors.primaryForeground }]}>{t("proceed_checkout")}</Text>
               </Pressable>
             </Link>
           </View>
@@ -139,86 +143,27 @@ export default function CartScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
-  header: {
-    paddingHorizontal: 16,
-    paddingBottom: 16,
-  },
-  headerTitle: {
-    fontSize: 24,
-    fontWeight: "700",
-  },
-  centerContainer: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
-  },
+  container: { flex: 1 },
+  header: { paddingHorizontal: 16, paddingBottom: 16 },
+  headerTitle: { fontSize: 24, fontWeight: "700" },
+  centerContainer: { flex: 1, alignItems: "center", justifyContent: "center" },
   cartItem: {
-    flexDirection: "row",
-    padding: 12,
-    borderWidth: 1,
-    borderRadius: 12,
-    alignItems: "center",
+    flexDirection: "row", padding: 12, borderWidth: 1, borderRadius: 12, alignItems: "center",
   },
-  itemImage: {
-    width: 80,
-    height: 80,
-    borderRadius: 8,
-  },
-  itemInfo: {
-    flex: 1,
-    marginLeft: 12,
-    justifyContent: "center",
-  },
-  itemName: {
-    fontSize: 16,
-    fontWeight: "500",
-    marginBottom: 4,
-  },
-  itemPrice: {
-    fontSize: 16,
-    fontWeight: "700",
-    marginBottom: 4,
-  },
-  itemQuantity: {
-    flexDirection: "row",
-    alignItems: "center",
-  },
-  removeButton: {
-    padding: 8,
-  },
+  itemImage: { width: 80, height: 80, borderRadius: 8 },
+  itemInfo: { flex: 1, marginLeft: 12, justifyContent: "center" },
+  itemName: { fontSize: 16, fontWeight: "500", marginBottom: 4 },
+  itemPrice: { fontSize: 16, fontWeight: "700", marginBottom: 4 },
+  itemQuantity: { flexDirection: "row", alignItems: "center" },
+  removeButton: { padding: 8 },
   checkoutContainer: {
-    position: "absolute",
-    bottom: 0,
-    left: 0,
-    right: 0,
-    padding: 16,
-    borderTopWidth: 1,
+    position: "absolute", bottom: 0, left: 0, right: 0, padding: 16, borderTopWidth: 1,
   },
   summaryRow: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    marginBottom: 16,
+    flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 16,
   },
-  summaryLabel: {
-    fontSize: 16,
-    fontWeight: "500",
-  },
-  summaryValue: {
-    fontSize: 20,
-    fontWeight: "700",
-  },
-  checkoutButton: {
-    height: 52,
-    borderRadius: 12,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  checkoutText: {
-    fontSize: 16,
-    fontWeight: "600",
-  },
+  summaryLabel: { fontSize: 16, fontWeight: "500" },
+  summaryValue: { fontSize: 20, fontWeight: "700" },
+  checkoutButton: { height: 52, borderRadius: 12, alignItems: "center", justifyContent: "center" },
+  checkoutText: { fontSize: 16, fontWeight: "600" },
 });

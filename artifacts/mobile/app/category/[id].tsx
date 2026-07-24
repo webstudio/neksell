@@ -8,11 +8,13 @@ import { useListProducts, getListProductsQueryKey } from "@workspace/api-client-
 import { resolveImageUrl } from "@/lib/media";
 import { EmptyState } from "@/components/EmptyState";
 import { B2BBadge } from "@/components/B2BBadge";
+import { useI18n } from "@/lib/i18n-context";
 
 export default function CategoryScreen() {
   const { id } = useLocalSearchParams();
   const categoryId = Number(id);
   const colors = useColors();
+  const { t } = useI18n();
 
   const { data, isLoading } = useListProducts({
     category_id: categoryId,
@@ -52,8 +54,8 @@ export default function CategoryScreen() {
       ) : !data?.products || data.products.length === 0 ? (
         <EmptyState 
           icon="folder" 
-          title="Empty Category" 
-          description="There are no products in this category yet." 
+          title={t("cat_empty")}
+          description={t("cat_empty_desc")}
         />
       ) : (
         <FlatList
@@ -61,9 +63,7 @@ export default function CategoryScreen() {
           keyExtractor={(item) => item.id.toString()}
           renderItem={renderItem}
           numColumns={2}
-          contentContainerStyle={{
-            padding: 16,
-          }}
+          contentContainerStyle={{ padding: 16 }}
           columnWrapperStyle={{ gap: 12 }}
           ItemSeparatorComponent={() => <View style={{ height: 12 }} />}
         />
@@ -73,37 +73,12 @@ export default function CategoryScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
-  centerContainer: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  productCard: {
-    flex: 1,
-    borderWidth: 1,
-    borderRadius: 12,
-    overflow: "hidden",
-  },
-  imageWrap: {
-    position: "relative",
-  },
-  productImage: {
-    width: "100%",
-    aspectRatio: 1,
-  },
-  productInfo: {
-    padding: 12,
-  },
-  productName: {
-    fontSize: 14,
-    marginBottom: 4,
-    fontWeight: "500",
-  },
-  productPrice: {
-    fontSize: 16,
-    fontWeight: "700",
-  },
+  container: { flex: 1 },
+  centerContainer: { flex: 1, alignItems: "center", justifyContent: "center" },
+  productCard: { flex: 1, borderWidth: 1, borderRadius: 12, overflow: "hidden" },
+  imageWrap: { position: "relative" },
+  productImage: { width: "100%", aspectRatio: 1 },
+  productInfo: { padding: 12 },
+  productName: { fontSize: 14, marginBottom: 4, fontWeight: "500" },
+  productPrice: { fontSize: 16, fontWeight: "700" },
 });

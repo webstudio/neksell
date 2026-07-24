@@ -8,11 +8,13 @@ import { useGetSeller, getGetSellerQueryKey, useListProducts, getListProductsQue
 import { resolveImageUrl } from "@/lib/media";
 import { EmptyState } from "@/components/EmptyState";
 import { B2BBadge } from "@/components/B2BBadge";
+import { useI18n } from "@/lib/i18n-context";
 
 export default function SellerScreen() {
   const { id } = useLocalSearchParams();
   const sellerId = Number(id);
   const colors = useColors();
+  const { t } = useI18n();
 
   const { data: seller, isLoading: isSellerLoading } = useGetSeller(sellerId, {
     query: {
@@ -42,7 +44,7 @@ export default function SellerScreen() {
   if (!seller) {
     return (
       <View style={[styles.centerContainer, { backgroundColor: colors.background }]}>
-        <Text style={{ color: colors.destructive }}>Seller not found</Text>
+        <Text style={{ color: colors.destructive }}>{t("seller_not_found")}</Text>
       </View>
     );
   }
@@ -76,7 +78,7 @@ export default function SellerScreen() {
         </View>
         <Text style={[styles.sellerName, { color: colors.foreground }]}>{seller.business_name}</Text>
         <Text style={[styles.sellerMeta, { color: colors.mutedForeground }]}>
-          {seller.total_products || 0} products • {seller.rating?.toFixed(1) || "New"} rating
+          {seller.total_products || 0} {t("seller_products_label")} • {seller.rating?.toFixed(1) || t("seller_new")} {t("seller_rating_label")}
         </Text>
         {seller.business_description ? (
           <Text style={[styles.description, { color: colors.mutedForeground }]}>{seller.business_description}</Text>
@@ -90,8 +92,8 @@ export default function SellerScreen() {
       ) : !productsData?.products || productsData.products.length === 0 ? (
         <EmptyState 
           icon="shopping-bag" 
-          title="No products" 
-          description="This seller hasn't listed any products yet." 
+          title={t("seller_no_products")}
+          description={t("seller_no_products_desc")}
         />
       ) : (
         <FlatList
@@ -99,9 +101,7 @@ export default function SellerScreen() {
           keyExtractor={(item) => item.id.toString()}
           renderItem={renderItem}
           numColumns={2}
-          contentContainerStyle={{
-            padding: 16,
-          }}
+          contentContainerStyle={{ padding: 16 }}
           columnWrapperStyle={{ gap: 12 }}
           ItemSeparatorComponent={() => <View style={{ height: 12 }} />}
         />
@@ -111,64 +111,20 @@ export default function SellerScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
-  centerContainer: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  header: {
-    padding: 24,
-    alignItems: "center",
-    borderBottomWidth: 1,
-  },
+  container: { flex: 1 },
+  centerContainer: { flex: 1, alignItems: "center", justifyContent: "center" },
+  header: { padding: 24, alignItems: "center", borderBottomWidth: 1 },
   avatar: {
-    width: 80,
-    height: 80,
-    borderRadius: 40,
-    alignItems: "center",
-    justifyContent: "center",
-    marginBottom: 16,
+    width: 80, height: 80, borderRadius: 40,
+    alignItems: "center", justifyContent: "center", marginBottom: 16,
   },
-  sellerName: {
-    fontSize: 24,
-    fontWeight: "700",
-    marginBottom: 4,
-  },
-  sellerMeta: {
-    fontSize: 14,
-    marginBottom: 12,
-  },
-  description: {
-    fontSize: 14,
-    textAlign: "center",
-    lineHeight: 20,
-  },
-  productCard: {
-    flex: 1,
-    borderWidth: 1,
-    borderRadius: 12,
-    overflow: "hidden",
-  },
-  imageWrap: {
-    position: "relative",
-  },
-  productImage: {
-    width: "100%",
-    aspectRatio: 1,
-  },
-  productInfo: {
-    padding: 12,
-  },
-  productName: {
-    fontSize: 14,
-    marginBottom: 4,
-    fontWeight: "500",
-  },
-  productPrice: {
-    fontSize: 16,
-    fontWeight: "700",
-  },
+  sellerName: { fontSize: 24, fontWeight: "700", marginBottom: 4 },
+  sellerMeta: { fontSize: 14, marginBottom: 12 },
+  description: { fontSize: 14, textAlign: "center", lineHeight: 20 },
+  productCard: { flex: 1, borderWidth: 1, borderRadius: 12, overflow: "hidden" },
+  imageWrap: { position: "relative" },
+  productImage: { width: "100%", aspectRatio: 1 },
+  productInfo: { padding: 12 },
+  productName: { fontSize: 14, marginBottom: 4, fontWeight: "500" },
+  productPrice: { fontSize: 16, fontWeight: "700" },
 });

@@ -1,11 +1,13 @@
 import React, { useState } from "react";
-import { View, Text, StyleSheet, ScrollView, Pressable, Platform, Alert, TextInput, ActivityIndicator } from "react-native";
+import { View, Text, StyleSheet, ScrollView, Pressable, Platform, Alert, TextInput, ActivityIndicator, Modal } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Feather } from "@expo/vector-icons";
 import { Link } from "expo-router";
 
 import { useColors } from "@/hooks/useColors";
 import { useAuth } from "@/lib/auth-context";
+import { useI18n } from "@/lib/i18n-context";
+import { LANGUAGES, type LangCode } from "@/lib/i18n-data";
 import { useLogout, useResendOtp, useVerifyPhone, getMe } from "@workspace/api-client-react";
 import { AuthPrompt } from "@/components/AuthPrompt";
 
@@ -13,10 +15,12 @@ export default function ProfileScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
   const { user, isAuthenticated, signOut, updateUser } = useAuth();
+  const { t, lang, setLang } = useI18n();
   const [otpCode, setOtpCode] = useState("");
   const [otpSent, setOtpSent] = useState(false);
   const [sendingChannel, setSendingChannel] = useState<"sms" | "whatsapp" | null>(null);
   const [verifyError, setVerifyError] = useState<string | null>(null);
+  const [langModalVisible, setLangModalVisible] = useState(false);
 
   const resendOtp = useResendOtp();
   const verifyPhone = useVerifyPhone();
@@ -31,7 +35,7 @@ export default function ProfileScreen() {
       { data: { user_id: user.id, type: "phone", channel } },
       {
         onSuccess: () => setOtpSent(true),
-        onError: () => setVerifyError("Failed to send the code. Please try again."),
+        onError: () => setVerifyError(t("failed_send_code")),
         onSettled: () => setSendingChannel(null),
       },
     );
@@ -53,7 +57,7 @@ export default function ProfileScreen() {
             await updateUser({ ...user, phone_verified: true });
           }
         },
-        onError: () => setVerifyError("Invalid or expired code. Please try again."),
+        onError: () => setVerifyError(t("invalid_expired_code")),
       },
     );
   };
@@ -68,16 +72,16 @@ export default function ProfileScreen() {
 
   const handleSignOut = () => {
     if (Platform.OS === 'web') {
-      if (window.confirm("Are you sure you want to sign out?")) {
+      if (window.confirm(t("are_you_sure_sign_out"))) {
         logoutMutation.mutate();
       }
     } else {
       Alert.alert(
-        "Sign Out",
-        "Are you sure you want to sign out?",
+        t("sign_out"),
+        t("are_you_sure_sign_out"),
         [
-          { text: "Cancel", style: "cancel" },
-          { text: "Sign Out", style: "destructive", onPress: () => logoutMutation.mutate() }
+          { text: t("cancel"), style: "cancel" },
+          { text: t("sign_out"), style: "destructive", onPress: () => logoutMutation.mutate() }
         ]
       );
     }
@@ -87,23 +91,23 @@ export default function ProfileScreen() {
     return (
       <View style={[styles.container, { backgroundColor: colors.background }]}>
         <View style={[styles.header, { paddingTop: Platform.OS === 'web' ? 67 : insets.top + 16 }]}>
-          <Text style={[styles.headerTitle, { color: colors.foreground }]}>Profile</Text>
+          <Text style={[styles.headerTitle, { color: colors.foreground }]}>{t("tab_profile")}</Text>
         </View>
         <AuthPrompt 
-          title="Sign in to your account" 
-          description="Access your orders, saved items, and account settings across all your devices." 
+          title={t("sign_in_to_account")} 
+          description={t("access_all_devices")}
         />
       </View>
     );
   }
 
   const menuItems = [
-    { title: "Personal Information", icon: "user", href: "#" },
-    { title: "Shipping Addresses", icon: "map-pin", href: "#" },
-    { title: "Payment Methods", icon: "credit-card", href: "#" },
-    { title: "Wishlist", icon: "heart", href: "#" },
-    { title: "Settings", icon: "settings", href: "#" },
-    { title: "Help & Support", icon: "help-circle", href: "#" },
+    { title: t("personal_info"),      icon: "user" },
+    { title: t("shipping_addresses"), icon: "map-pin" },
+    { title: t("payment_methods"),    icon: "credit-card" },
+    { title: t("wishlist"),           icon: "heart" },
+    { title: t("settings"),           icon: "settings" },
+    { title: t("help_support"),       icon: "help-circle" },
   ];
 
   return (
@@ -115,7 +119,7 @@ export default function ProfileScreen() {
       }}
     >
       <View style={styles.header}>
-        <Text style={[styles.headerTitle, { color: colors.foreground }]}>Profile</Text>
+        <Text style={[styles.headerTitle, { color: colors.foreground }]}>{t("tab_profile")}</Text>
       </View>
 
       <View style={styles.profileSection}>
@@ -128,6 +132,19 @@ export default function ProfileScreen() {
         <Text style={[styles.userEmail, { color: colors.mutedForeground }]}>{user?.email}</Text>
       </View>
 
+      {/* Language Switcher */}
+      <Pressable
+        style={[styles.langRow, { backgroundColor: colors.card, borderColor: colors.border }]}
+        onPress={() => setLangModalVisible(true)}
+      >
+        <Feather name="globe" size={20} color={colors.primary} style={{ marginRight: 12 }} />
+        <View style={{ flex: 1 }}>
+          <Text style={[styles.langLabel, { color: colors.mutedForeground }]}>{t("language_label")}</Text>
+          <Text style={[styles.langValue, { color: colors.foreground }]}>{LANGUAGES[lang].name}</Text>
+        </View>
+        <Feather name="chevron-right" size={20} color={colors.mutedForeground} />
+      </Pressable>
+
       {user?.phone ? (
         <View style={[styles.verifyCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
           <View style={styles.verifyHeader}>
@@ -136,7 +153,7 @@ export default function ProfileScreen() {
               size={18}
               color={phoneVerified ? "#16a34a" : colors.mutedForeground}
             />
-            <Text style={[styles.verifyTitle, { color: colors.foreground }]}>Phone Verification</Text>
+            <Text style={[styles.verifyTitle, { color: colors.foreground }]}>{t("phone_verification")}</Text>
           </View>
           <View style={styles.verifyPhoneRow}>
             <Text style={[styles.verifyPhone, { color: colors.mutedForeground }]}>{user.phone}</Text>
@@ -147,7 +164,7 @@ export default function ProfileScreen() {
               ]}
             >
               <Text style={[styles.verifyBadgeText, { color: phoneVerified ? "#15803d" : "#b45309" }]}>
-                {phoneVerified ? "Verified" : "Not verified"}
+                {phoneVerified ? t("verified_badge") : t("not_verified_badge")}
               </Text>
             </View>
           </View>
@@ -168,7 +185,7 @@ export default function ProfileScreen() {
                   ) : (
                     <Feather name="message-square" size={16} color={colors.primary} />
                   )}
-                  <Text style={[styles.channelButtonText, { color: colors.foreground }]}>Send via SMS</Text>
+                  <Text style={[styles.channelButtonText, { color: colors.foreground }]}>{t("send_via_sms")}</Text>
                 </Pressable>
                 <Pressable
                   style={({ pressed }) => [
@@ -183,7 +200,7 @@ export default function ProfileScreen() {
                   ) : (
                     <Feather name="message-circle" size={16} color="#16a34a" />
                   )}
-                  <Text style={[styles.channelButtonText, { color: colors.foreground }]}>Send via WhatsApp</Text>
+                  <Text style={[styles.channelButtonText, { color: colors.foreground }]}>{t("send_via_whatsapp")}</Text>
                 </Pressable>
               </View>
 
@@ -196,7 +213,7 @@ export default function ProfileScreen() {
                     ]}
                     value={otpCode}
                     onChangeText={setOtpCode}
-                    placeholder="Enter code"
+                    placeholder={t("enter_code_ph")}
                     placeholderTextColor={colors.mutedForeground}
                     keyboardType="number-pad"
                     maxLength={6}
@@ -215,7 +232,7 @@ export default function ProfileScreen() {
                     {verifyPhone.isPending ? (
                       <ActivityIndicator size="small" color="#fff" />
                     ) : (
-                      <Text style={styles.verifyButtonText}>Verify</Text>
+                      <Text style={styles.verifyButtonText}>{t("verify_btn")}</Text>
                     )}
                   </Pressable>
                 </View>
@@ -257,9 +274,46 @@ export default function ProfileScreen() {
         disabled={logoutMutation.isPending}
       >
         <Text style={[styles.signOutText, { color: colors.destructive }]}>
-          {logoutMutation.isPending ? "Signing out..." : "Sign Out"}
+          {logoutMutation.isPending ? t("signing_out") : t("sign_out")}
         </Text>
       </Pressable>
+
+      {/* Language Picker Modal */}
+      <Modal
+        visible={langModalVisible}
+        transparent
+        animationType="slide"
+        onRequestClose={() => setLangModalVisible(false)}
+      >
+        <Pressable style={styles.modalOverlay} onPress={() => setLangModalVisible(false)}>
+          <View style={[styles.modalSheet, { backgroundColor: colors.card }]}>
+            <View style={styles.modalHandle} />
+            <Text style={[styles.modalTitle, { color: colors.foreground }]}>{t("select_language")}</Text>
+            {(Object.values(LANGUAGES) as typeof LANGUAGES[LangCode][]).map((l) => (
+              <Pressable
+                key={l.code}
+                style={[
+                  styles.langOption,
+                  { borderBottomColor: colors.border },
+                  lang === l.code && { backgroundColor: colors.muted },
+                ]}
+                onPress={async () => {
+                  await setLang(l.code as LangCode);
+                  setLangModalVisible(false);
+                }}
+              >
+                <Text style={[styles.langOptionName, { color: colors.foreground }]}>{l.name}</Text>
+                <View style={styles.langOptionRight}>
+                  <Text style={[styles.langOptionShort, { color: colors.mutedForeground }]}>{l.short}</Text>
+                  {lang === l.code && (
+                    <Feather name="check" size={18} color={colors.primary} style={{ marginLeft: 8 }} />
+                  )}
+                </View>
+              </Pressable>
+            ))}
+          </View>
+        </Pressable>
+      </Modal>
     </ScrollView>
   );
 }
@@ -299,6 +353,24 @@ const styles = StyleSheet.create({
   },
   userEmail: {
     fontSize: 16,
+  },
+  langRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    marginHorizontal: 16,
+    marginBottom: 16,
+    borderRadius: 12,
+    borderWidth: 1,
+    padding: 16,
+  },
+  langLabel: {
+    fontSize: 12,
+    fontWeight: "500",
+    marginBottom: 2,
+  },
+  langValue: {
+    fontSize: 16,
+    fontWeight: "600",
   },
   verifyCard: {
     marginHorizontal: 16,
@@ -420,5 +492,50 @@ const styles = StyleSheet.create({
   signOutText: {
     fontSize: 16,
     fontWeight: "600",
+  },
+  // Modal styles
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: "rgba(0,0,0,0.5)",
+    justifyContent: "flex-end",
+  },
+  modalSheet: {
+    borderTopLeftRadius: 24,
+    borderTopRightRadius: 24,
+    paddingHorizontal: 16,
+    paddingBottom: 48,
+    paddingTop: 12,
+  },
+  modalHandle: {
+    width: 40,
+    height: 4,
+    borderRadius: 2,
+    backgroundColor: "rgba(0,0,0,0.2)",
+    alignSelf: "center",
+    marginBottom: 20,
+  },
+  modalTitle: {
+    fontSize: 18,
+    fontWeight: "700",
+    marginBottom: 16,
+  },
+  langOption: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingVertical: 16,
+    borderBottomWidth: 1,
+  },
+  langOptionName: {
+    fontSize: 17,
+    fontWeight: "500",
+  },
+  langOptionRight: {
+    flexDirection: "row",
+    alignItems: "center",
+  },
+  langOptionShort: {
+    fontSize: 14,
+    fontWeight: "500",
   },
 });
