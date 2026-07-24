@@ -412,7 +412,7 @@ export default function ProductDetail() {
       queryKey: [...getGetProductQueryKey(id), lang],
       queryFn: async () => {
         const langParam = lang !== "en" ? `?lang=${lang}` : "";
-        const r = await fetch(`${BASE_URL}/api/products/${id}${langParam}`);
+        const r = await fetch(`/api/products/${id}${langParam}`);
         return r.json();
       },
     },

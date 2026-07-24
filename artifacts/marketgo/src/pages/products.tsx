@@ -38,7 +38,7 @@ export default function Products() {
   const langQ = lang !== "en" ? `?lang=${lang}` : "";
   const { data: categories } = useQuery<any[]>({
     queryKey: ["categories", lang],
-    queryFn: () => fetch(`${BASE_URL}/api/categories${langQ}`).then((r) => r.json()),
+    queryFn: () => fetch(`/api/categories${langQ}`).then((r) => r.json()),
     staleTime: 60_000,
   });
 

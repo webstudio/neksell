@@ -760,12 +760,12 @@ export default function Home() {
   const langQ = lang !== "en" ? `?lang=${lang}` : "";
   const { data: featured, isLoading } = useQuery<{ products: any[] }>({
     queryKey: ["featured-products", lang],
-    queryFn: () => fetch(`${BASE_URL}/api/products/featured${langQ}`).then((r) => r.json()),
+    queryFn: () => fetch(`/api/products/featured${langQ}`).then((r) => r.json()),
     staleTime: 60_000,
   });
   const { data: categories } = useQuery<any[]>({
     queryKey: ["categories", lang],
-    queryFn: () => fetch(`${BASE_URL}/api/categories${langQ}`).then((r) => r.json()),
+    queryFn: () => fetch(`/api/categories${langQ}`).then((r) => r.json()),
     staleTime: 60_000,
   });
   const { data: sellersData, isLoading: sellersLoading } = useListSellers(
