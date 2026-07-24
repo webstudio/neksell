@@ -1,4 +1,4 @@
-import { pgTable, serial, text, boolean, timestamp, integer } from "drizzle-orm/pg-core";
+import { pgTable, serial, text, boolean, timestamp, integer, jsonb } from "drizzle-orm/pg-core";
 import { usersTable } from "./users";
 
 export const blogPostsTable = pgTable("blog_posts", {
@@ -13,6 +13,7 @@ export const blogPostsTable = pgTable("blog_posts", {
   seoTitle:       text("seo_title"),
   seoDescription: text("seo_description"),
   seoKeywords:    text("seo_keywords"),
+  translations:   jsonb("translations").notNull().default({}),
   publishedAt:    timestamp("published_at", { withTimezone: true }),
   createdAt:      timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt:      timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),

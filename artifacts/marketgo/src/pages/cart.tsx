@@ -156,10 +156,10 @@ function CheckoutModal({
 
   // Don't build the list until settings have loaded — avoids showing disabled methods during fetch
   const enabledMethods = !paymentSettings ? [] : [
-    paymentSettings.stripe         === true && { value: "card",          label: "💳 Card" },
-    paymentSettings.paypal         === true && { value: "paypal",        label: "🅿️ PayPal" },
-    paymentSettings.bank_transfer  === true && { value: "bank_transfer", label: "🏦 Bank Transfer" },
-    paymentSettings.cod            === true && { value: "cod",           label: "💵 Cash on Delivery" },
+    paymentSettings.stripe         === true && { value: "card",          label: t("pay_card") },
+    paymentSettings.paypal         === true && { value: "paypal",        label: t("pay_paypal") },
+    paymentSettings.bank_transfer  === true && { value: "bank_transfer", label: t("pay_bank_transfer") },
+    paymentSettings.cod            === true && { value: "cod",           label: t("pay_cod") },
   ].filter(Boolean) as { value: string; label: string }[];
 
   // Keep selected method valid; once settings load, snap to first enabled if current is disabled
@@ -232,27 +232,27 @@ function CheckoutModal({
     setTimeout(() => {
       setPromoChecking(false);
       if (!found || !found.is_active) {
-        setPromoError("Invalid or inactive promo code.");
+        setPromoError(t("promo_invalid"));
         setAppliedCoupon(null);
         return;
       }
       if (found.expires_at && new Date(found.expires_at) < now) {
-        setPromoError("This promo code has expired.");
+        setPromoError(t("promo_expired"));
         setAppliedCoupon(null);
         return;
       }
       if (found.max_uses !== null && found.usage_count >= found.max_uses) {
-        setPromoError("This promo code has reached its usage limit.");
+        setPromoError(t("promo_usage_limit"));
         setAppliedCoupon(null);
         return;
       }
       if (found.min_order_amount !== null && subtotal < found.min_order_amount) {
-        setPromoError(`Minimum order amount for this code is $${Number(found.min_order_amount).toFixed(2)}.`);
+        setPromoError(`${t("promo_min_order")} $${Number(found.min_order_amount).toFixed(2)}.`);
         setAppliedCoupon(null);
         return;
       }
       setAppliedCoupon(found);
-      toast({ title: `Promo code applied! You saved $${discount.toFixed(2)}` });
+      toast({ title: `${t("promo_applied")} $${discount.toFixed(2)}` });
     }, 400);
   }
 
@@ -288,14 +288,14 @@ function CheckoutModal({
             if (!r.ok || !data.clientSecret) throw new Error(data.error ?? "Failed to initialize payment");
             setStripeClientSecret(data.clientSecret);
           } catch (err: any) {
-            toast({ title: "Payment setup failed", description: err.message, variant: "destructive" });
+            toast({ title: t("cart_payment_failed"), description: err.message, variant: "destructive" });
             return;
           }
         }
         setStep("payment");
       },
       onError: (err: any) => {
-        toast({ title: "Order failed", description: err.message ?? "Please try again.", variant: "destructive" });
+        toast({ title: t("cart_order_failed"), description: err.message ?? t("cart_try_again"), variant: "destructive" });
       },
     },
   });
@@ -303,7 +303,7 @@ function CheckoutModal({
   function handleDetailsSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!fullName || !line1 || !city || !zip || !country) {
-      toast({ title: "Please fill in all required fields", variant: "destructive" });
+      toast({ title: t("cart_fill_required"), variant: "destructive" });
       return;
     }
     createOrder.mutate({
@@ -357,7 +357,7 @@ function CheckoutModal({
 
         {/* Step indicator */}
         <div className="flex items-center gap-0 px-6 pt-4">
-          {["Details", "Payment"].map((label, i) => {
+          {[t("cart_step_details"), t("cart_step_payment")].map((label, i) => {
             const active = (i === 0 && step === "details") || (i === 1 && step === "payment");
             const done   = i === 0 && step === "payment";
             return (
@@ -387,30 +387,30 @@ function CheckoutModal({
             <div className="space-y-3">
               <div>
                 <Label htmlFor="full-name">{t("full_name")} <span className="text-red-400">*</span></Label>
-                <Input id="full-name" value={fullName} onChange={(e) => setFullName(e.target.value)} placeholder="John Doe" required className="mt-1" />
+                <Input id="full-name" value={fullName} onChange={(e) => setFullName(e.target.value)} placeholder={t("cart_ph_name")} required className="mt-1" />
               </div>
               <div>
                 <Label htmlFor="line1">{t("address_line1")} <span className="text-red-400">*</span></Label>
-                <Input id="line1" value={line1} onChange={(e) => setLine1(e.target.value)} placeholder="123 Main Street" required className="mt-1" />
+                <Input id="line1" value={line1} onChange={(e) => setLine1(e.target.value)} placeholder={t("cart_ph_street")} required className="mt-1" />
               </div>
               <div>
                 <Label htmlFor="line2">{t("address_line2")}</Label>
-                <Input id="line2" value={line2} onChange={(e) => setLine2(e.target.value)} placeholder="Apt 4B" className="mt-1" />
+                <Input id="line2" value={line2} onChange={(e) => setLine2(e.target.value)} placeholder={t("cart_ph_apt")} className="mt-1" />
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <Label htmlFor="city">{t("city")} <span className="text-red-400">*</span></Label>
-                  <Input id="city" value={city} onChange={(e) => setCity(e.target.value)} placeholder="Sydney" required className="mt-1" />
+                  <Input id="city" value={city} onChange={(e) => setCity(e.target.value)} placeholder={t("cart_ph_city_val")} required className="mt-1" />
                 </div>
                 <div>
                   <Label htmlFor="state">{t("state_province")}</Label>
-                  <Input id="state" value={state} onChange={(e) => setState(e.target.value)} placeholder="NY" className="mt-1" />
+                  <Input id="state" value={state} onChange={(e) => setState(e.target.value)} placeholder={t("cart_ph_state_val")} className="mt-1" />
                 </div>
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <Label htmlFor="zip">{t("zip_postal")} <span className="text-red-400">*</span></Label>
-                  <Input id="zip" value={zip} onChange={(e) => setZip(e.target.value)} placeholder="10001" required className="mt-1" />
+                  <Input id="zip" value={zip} onChange={(e) => setZip(e.target.value)} placeholder={t("cart_ph_zip")} required className="mt-1" />
                 </div>
                 <div>
                   <Label htmlFor="country" className="flex items-center gap-1">
@@ -424,7 +424,7 @@ function CheckoutModal({
                     required
                     className="mt-1 w-full border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-300 bg-white"
                   >
-                    <option value="">Select country…</option>
+                    <option value="">{t("cart_select_country_ph")}</option>
                     {WORLD_COUNTRIES.map((c) => (
                       <option key={c.code} value={c.code}>
                         {c.flag} {c.name}
@@ -433,11 +433,11 @@ function CheckoutModal({
                   </select>
                   {country && countryRate && (
                     <p className="text-xs text-orange-600 mt-1">
-                      {countryRate.name} {countryRate.rate}% will be applied
+                      {countryRate.name} {countryRate.rate}% {t("cart_tax_applied")}
                     </p>
                   )}
                   {country && operatedCountries.length > 0 && !countryRate && (
-                    <p className="text-xs text-gray-400 mt-1">No tax for this country</p>
+                    <p className="text-xs text-gray-400 mt-1">{t("cart_no_tax")}</p>
                   )}
                 </div>
               </div>
@@ -455,7 +455,7 @@ function CheckoutModal({
                 {[1,2,3].map(i => <div key={i} className="h-10 rounded-xl bg-gray-100 animate-pulse" />)}
               </div>
             ) : enabledMethods.length === 0 ? (
-              <p className="text-sm text-gray-400 italic">No payment methods are currently available.</p>
+              <p className="text-sm text-gray-400 italic">{t("cart_no_payment_methods")}</p>
             ) : (
               <div className={`grid gap-2 ${enabledMethods.length === 1 ? "grid-cols-1" : enabledMethods.length === 2 ? "grid-cols-2" : "grid-cols-3"}`}>
                 {enabledMethods.map((opt) => (
@@ -536,7 +536,7 @@ function CheckoutModal({
             <textarea
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
-              placeholder="Leave a note for the seller (gift wrapping, delivery instructions, etc.)"
+              placeholder={t("cart_notes_ph")}
               rows={3}
               className="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-300 resize-none text-gray-700 placeholder:text-gray-400"
             />
@@ -608,7 +608,7 @@ function CheckoutModal({
           <div className="p-6 space-y-5">
             {/* Order summary mini */}
             <div className="bg-gray-50 rounded-xl p-4 flex items-center justify-between text-sm">
-              <span className="text-gray-500">Order total</span>
+              <span className="text-gray-500">{t("cart_order_total")}</span>
               <span className="font-bold text-gray-900 text-base">{format(total)}</span>
             </div>
 
@@ -616,14 +616,14 @@ function CheckoutModal({
             <div>
               <p className="text-sm font-semibold text-gray-700 mb-3 flex items-center gap-1.5">
                 <CreditCard className="w-4 h-4 text-orange-400" />
-                Choose Payment Method
+                {t("cart_choose_method")}
               </p>
               {!paymentSettings ? (
                 <div className="grid grid-cols-3 gap-2 mb-5">
                   {[1,2,3].map(i => <div key={i} className="h-10 rounded-xl bg-gray-100 animate-pulse" />)}
                 </div>
               ) : enabledMethods.length === 0 ? (
-                <p className="text-sm text-gray-400 italic mb-5">No payment methods are currently available.</p>
+                <p className="text-sm text-gray-400 italic mb-5">{t("cart_no_payment_methods")}</p>
               ) : (
                 <div className={`grid gap-2 mb-5 ${enabledMethods.length === 1 ? "grid-cols-1" : enabledMethods.length === 2 ? "grid-cols-2" : "grid-cols-3"}`}>
                   {enabledMethods.map((opt) => (
@@ -662,7 +662,7 @@ function CheckoutModal({
             {effectiveMethod === "card" && !stripeClientSecret && (
               <div className="flex items-center justify-center py-8 gap-2 text-gray-500 text-sm">
                 <Loader2 className="w-5 h-5 animate-spin text-orange-500" />
-                Setting up secure payment…
+                {t("cart_setting_up")}
               </div>
             )}
 
@@ -680,19 +680,19 @@ function CheckoutModal({
             {effectiveMethod === "bank_transfer" && (
               <div className="space-y-4">
                 <div className="bg-blue-50 border border-blue-100 rounded-xl p-5 text-sm space-y-2">
-                  <p className="font-semibold text-blue-800 mb-2">Bank Transfer Details</p>
-                  <p className="text-blue-700"><span className="font-medium">Bank:</span> NekSell Global Bank</p>
-                  <p className="text-blue-700"><span className="font-medium">Account:</span> 1234-5678-9012</p>
-                  <p className="text-blue-700"><span className="font-medium">Routing:</span> 021000021</p>
-                  <p className="text-blue-700"><span className="font-medium">Reference:</span> ORD-{createdOrderId}</p>
-                  <p className="text-xs text-blue-500 mt-3">Please use your order number as the reference. Your order will be processed once payment is confirmed (1–3 business days).</p>
+                  <p className="font-semibold text-blue-800 mb-2">{t("cart_bank_title")}</p>
+                  <p className="text-blue-700"><span className="font-medium">{t("cart_bank_label")}:</span> {t("cart_bank_name")}</p>
+                  <p className="text-blue-700"><span className="font-medium">{t("cart_bank_acct_label")}:</span> 1234-5678-9012</p>
+                  <p className="text-blue-700"><span className="font-medium">{t("cart_bank_routing_label")}:</span> 021000021</p>
+                  <p className="text-blue-700"><span className="font-medium">{t("cart_bank_ref_label")}:</span> ORD-{createdOrderId}</p>
+                  <p className="text-xs text-blue-500 mt-3">{t("cart_bank_note")}</p>
                 </div>
                 <Button
                   type="button"
                   onClick={() => onSuccess({ id: createdOrderId, order_number: `ORD-${createdOrderId}` })}
                   className="w-full h-11 bg-orange-500 hover:bg-orange-600 text-white font-semibold rounded-xl"
                 >
-                  I've Initiated the Bank Transfer
+                  {t("cart_bank_confirm_btn")}
                 </Button>
               </div>
             )}
@@ -703,12 +703,12 @@ function CheckoutModal({
                 <div className="bg-green-50 border border-green-100 rounded-xl p-5 text-sm space-y-2">
                   <div className="flex items-center gap-2 mb-2">
                     <span className="text-2xl">💵</span>
-                    <p className="font-semibold text-green-800">Cash on Delivery</p>
+                    <p className="font-semibold text-green-800">{t("cart_cod_title")}</p>
                   </div>
-                  <p className="text-green-700">Your order will be placed and you pay in cash when it arrives at your door.</p>
+                  <p className="text-green-700">{t("cart_cod_desc")}</p>
                   <ul className="mt-2 space-y-1 text-green-700 text-xs list-disc list-inside">
-                    <li>Have the exact amount ready for the delivery person</li>
-                    <li>Order reference: <span className="font-mono font-semibold">ORD-{createdOrderId}</span></li>
+                    <li>{t("cart_cod_note1")}</li>
+                    <li>{t("cart_cod_note2")} <span className="font-mono font-semibold">ORD-{createdOrderId}</span></li>
                   </ul>
                 </div>
                 <Button
@@ -716,19 +716,19 @@ function CheckoutModal({
                   onClick={() => onSuccess({ id: createdOrderId, order_number: `ORD-${createdOrderId}` })}
                   className="w-full h-11 bg-orange-500 hover:bg-orange-600 text-white font-semibold rounded-xl"
                 >
-                  Place Order — Pay on Delivery
+                  {t("cart_cod_btn")}
                 </Button>
               </div>
             )}
 
             {confirmingPayment && (
               <div className="flex items-center justify-center gap-2 text-sm text-gray-500 py-2">
-                <Loader2 className="w-4 h-4 animate-spin" /> Confirming payment…
+                <Loader2 className="w-4 h-4 animate-spin" /> {t("cart_confirming")}
               </div>
             )}
 
             <p className="text-center text-xs text-gray-400 flex items-center justify-center gap-1">
-              <Lock className="w-3 h-3" /> All payments are encrypted and secure
+              <Lock className="w-3 h-3" /> {t("cart_payments_secure")}
             </p>
           </div>
         )}
@@ -758,7 +758,7 @@ export default function Cart() {
       {
         onSuccess: () => {
           queryClient.invalidateQueries({ queryKey: getGetCartQueryKey() });
-          toast({ title: "Item removed from cart" });
+          toast({ title: t("cart_item_removed") });
         },
       }
     );
@@ -775,7 +775,7 @@ export default function Cart() {
 
   const handleCheckoutClick = () => {
     if (!user) {
-      toast({ title: "Please sign in to checkout", description: "You need an account to place an order." });
+      toast({ title: t("cart_sign_in_checkout"), description: t("cart_sign_in_checkout_desc") });
       navigate("/login");
       return;
     }
@@ -871,7 +871,7 @@ export default function Cart() {
                     onClick={() => handleRemove(item.product_id)}
                     disabled={removeMutation.isPending}
                     className="text-gray-300 hover:text-red-500 transition-colors"
-                    title="Remove"
+                    title={t("cart_remove_item")}
                   >
                     <Trash2 className="w-4 h-4" />
                   </button>

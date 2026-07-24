@@ -2,6 +2,7 @@ import { Link, useParams } from "wouter";
 import { useQuery } from "@tanstack/react-query";
 import { Skeleton } from "@/components/ui/skeleton";
 import { BookOpen, Calendar, User, ArrowLeft, Tag } from "lucide-react";
+import { useI18n } from "@/lib/i18n";
 
 type BlogPost = {
   id: number; slug: string; title: string; excerpt: string | null;
@@ -12,11 +13,13 @@ type BlogPost = {
 
 export default function BlogPostPage() {
   const { slug } = useParams<{ slug: string }>();
+  const { t, lang } = useI18n();
 
   const { data: post, isLoading, isError } = useQuery<BlogPost>({
-    queryKey: ["blog-post", slug],
+    queryKey: ["blog-post", slug, lang],
     queryFn: async () => {
-      const r = await fetch(`/api/blog/${slug}`);
+      const langParam = lang && lang !== "en" ? `?lang=${lang}` : "";
+      const r = await fetch(`/api/blog/${slug}${langParam}`);
       if (!r.ok) throw new Error("Post not found");
       return r.json();
     },
@@ -40,10 +43,10 @@ export default function BlogPostPage() {
     return (
       <div className="max-w-3xl mx-auto px-4 py-20 text-center">
         <BookOpen className="w-14 h-14 text-gray-200 mx-auto mb-4" />
-        <h1 className="text-2xl font-bold text-gray-700">Post not found</h1>
-        <p className="text-gray-400 mt-2">This post may have been removed or the link is incorrect.</p>
+        <h1 className="text-2xl font-bold text-gray-700">{t("blog_post_not_found")}</h1>
+        <p className="text-gray-400 mt-2">{t("blog_post_not_found_desc")}</p>
         <Link href="/blog" className="mt-6 inline-flex items-center gap-2 text-orange-500 hover:underline font-medium">
-          <ArrowLeft className="w-4 h-4" /> Back to Blog
+          <ArrowLeft className="w-4 h-4" /> {t("blog_back")}
         </Link>
       </div>
     );
@@ -71,7 +74,7 @@ export default function BlogPostPage() {
       <div className="max-w-3xl mx-auto px-4 py-12">
         {/* Breadcrumb */}
         <Link href="/blog" className="inline-flex items-center gap-1.5 text-sm text-orange-500 hover:underline mb-6 font-medium">
-          <ArrowLeft className="w-4 h-4" /> Blog
+          <ArrowLeft className="w-4 h-4" /> {t("footer_blog")}
         </Link>
 
         {/* Title */}
@@ -108,13 +111,13 @@ export default function BlogPostPage() {
             dangerouslySetInnerHTML={{ __html: post.content }}
           />
         ) : (
-          <p className="text-gray-400 italic">No content yet.</p>
+          <p className="text-gray-400 italic">{t("blog_no_content")}</p>
         )}
 
         {/* Footer nav */}
         <div className="mt-12 pt-8 border-t border-gray-100">
           <Link href="/blog" className="inline-flex items-center gap-2 text-orange-500 hover:underline font-medium">
-            <ArrowLeft className="w-4 h-4" /> Back to all articles
+            <ArrowLeft className="w-4 h-4" /> {t("blog_back_all")}
           </Link>
         </div>
       </div>

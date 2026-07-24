@@ -392,7 +392,7 @@ export default function ProductDetail() {
   const id = Number(params?.id);
   const { user } = useAuth();
   const { format } = useCurrency();
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [quantity, setQuantity] = useState(1);
@@ -405,8 +405,17 @@ export default function ProductDetail() {
   const [reviewBody, setReviewBody] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
+  const BASE_URL = import.meta.env.BASE_URL.replace(/\/$/, "");
   const { data: product, isLoading } = useGetProduct(id, {
-    query: { enabled: !!id && !isNaN(id), queryKey: getGetProductQueryKey(id) },
+    query: {
+      enabled: !!id && !isNaN(id),
+      queryKey: [...getGetProductQueryKey(id), lang],
+      queryFn: async () => {
+        const langParam = lang !== "en" ? `?lang=${lang}` : "";
+        const r = await fetch(`${BASE_URL}/api/products/${id}${langParam}`);
+        return r.json();
+      },
+    },
   });
   const { data: promoData } = useActiveCoupons();
   const activeCoupons = promoData?.coupons ?? [];

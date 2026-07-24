@@ -1,54 +1,13 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "wouter";
 import { ArrowRight, ShoppingBag, Users, Globe, Star, Shield, Zap, Heart } from "lucide-react";
+import { useI18n } from "@/lib/i18n";
 
 async function fetchCmsPage(slug: string) {
   const r = await fetch(`/api/pages/${slug}`);
   if (!r.ok) return null;
   return r.json();
 }
-
-const STATS = [
-  { label: "Active Sellers",   value: "10,000+", icon: ShoppingBag },
-  { label: "Happy Buyers",     value: "500,000+", icon: Users },
-  { label: "Countries Served", value: "47",        icon: Globe },
-  { label: "Products Listed",  value: "2M+",       icon: Star },
-];
-
-const VALUES = [
-  {
-    icon: Shield,
-    title: "Trust & Safety",
-    desc: "Every seller is verified. Every transaction is protected. Shop with total confidence knowing your money and data are secure.",
-    color: "from-blue-50 to-indigo-50",
-    iconColor: "text-blue-500",
-    iconBg: "bg-blue-100",
-  },
-  {
-    icon: Zap,
-    title: "Speed & Simplicity",
-    desc: "From discovery to doorstep in days, not weeks. Our streamlined checkout, smart search, and instant seller tools make commerce effortless.",
-    color: "from-orange-50 to-amber-50",
-    iconColor: "text-orange-500",
-    iconBg: "bg-orange-100",
-  },
-  {
-    icon: Heart,
-    title: "Community First",
-    desc: "We believe in empowering local entrepreneurs alongside global brands. Every purchase supports real people and real businesses.",
-    color: "from-pink-50 to-rose-50",
-    iconColor: "text-pink-500",
-    iconBg: "bg-pink-100",
-  },
-  {
-    icon: Globe,
-    title: "Global Reach",
-    desc: "NekSell connects buyers and sellers across 47 countries with multi-currency support, local payment methods, and worldwide shipping.",
-    color: "from-green-50 to-emerald-50",
-    iconColor: "text-emerald-500",
-    iconBg: "bg-emerald-100",
-  },
-];
 
 const TEAM = [
   { name: "Alexandra Chen",   role: "Co-founder & CEO",     avatar: "AC", bg: "from-orange-400 to-pink-500" },
@@ -58,12 +17,56 @@ const TEAM = [
 ];
 
 export default function About() {
+  const { t } = useI18n();
+
   const { data: cmsPage } = useQuery({
     queryKey: ["cms-page", "about-us"],
     queryFn: () => fetchCmsPage("about-us"),
     retry: false,
     staleTime: 1000 * 60 * 5,
   });
+
+  const STATS = [
+    { label: t("about_stat_sellers_label"),   value: "10,000+",  icon: ShoppingBag },
+    { label: t("about_stat_buyers_label"),    value: "500,000+", icon: Users },
+    { label: t("about_stat_countries_label"), value: "47",       icon: Globe },
+    { label: t("about_stat_products_label"),  value: "2M+",      icon: Star },
+  ];
+
+  const VALUES = [
+    {
+      icon: Shield,
+      title: t("about_val_trust_title"),
+      desc: t("about_val_trust_desc"),
+      color: "from-blue-50 to-indigo-50",
+      iconColor: "text-blue-500",
+      iconBg: "bg-blue-100",
+    },
+    {
+      icon: Zap,
+      title: t("about_val_speed_title"),
+      desc: t("about_val_speed_desc"),
+      color: "from-orange-50 to-amber-50",
+      iconColor: "text-orange-500",
+      iconBg: "bg-orange-100",
+    },
+    {
+      icon: Heart,
+      title: t("about_val_community_title"),
+      desc: t("about_val_community_desc"),
+      color: "from-pink-50 to-rose-50",
+      iconColor: "text-pink-500",
+      iconBg: "bg-pink-100",
+    },
+    {
+      icon: Globe,
+      title: t("about_val_global_title"),
+      desc: t("about_val_global_desc"),
+      color: "from-green-50 to-emerald-50",
+      iconColor: "text-emerald-500",
+      iconBg: "bg-emerald-100",
+    },
+  ];
 
   return (
     <div className="min-h-screen bg-white">
@@ -75,22 +78,22 @@ export default function About() {
         </div>
         <div className="relative container mx-auto px-4 text-center max-w-3xl">
           <span className="inline-block px-4 py-1.5 rounded-full bg-orange-500/20 text-orange-400 text-xs font-semibold uppercase tracking-widest mb-6">
-            Our Story
+            {t("about_our_story")}
           </span>
           <h1 className="text-4xl md:text-5xl font-extrabold leading-tight mb-6">
-            The marketplace built for{" "}
+            {t("about_h1_prefix")}{" "}
             <span className="bg-gradient-to-r from-orange-400 to-pink-400 bg-clip-text text-transparent">
-              everyone
+              {t("about_h1_highlight")}
             </span>
           </h1>
           <p className="text-lg text-gray-300 leading-relaxed mb-8">
-            NekSell was born from a simple idea: buying and selling online should be fast, safe, and fair — for boutique sellers, global brands, and everyday shoppers alike.
+            {t("about_hero_desc")}
           </p>
           <Link
             href="/sellers"
             className="inline-flex items-center gap-2 h-12 px-7 rounded-full bg-orange-500 hover:bg-orange-600 text-white font-semibold text-sm transition-colors"
           >
-            Browse Sellers <ArrowRight className="w-4 h-4" />
+            {t("about_browse_sellers")} <ArrowRight className="w-4 h-4" />
           </Link>
         </div>
       </section>
@@ -123,18 +126,18 @@ export default function About() {
               />
             ) : (
               <>
-                <span className="text-xs font-semibold uppercase tracking-widest text-orange-500 mb-3 block">Our Mission</span>
+                <span className="text-xs font-semibold uppercase tracking-widest text-orange-500 mb-3 block">{t("about_mission_eyebrow")}</span>
                 <h2 className="text-3xl font-bold text-gray-800 mb-5 leading-snug">
-                  Empowering commerce at every scale
+                  {t("about_mission_h2")}
                 </h2>
                 <p className="text-gray-500 leading-relaxed mb-4">
-                  We started NekSell in 2026 with a team of four people and a shared frustration: existing marketplaces charged too much, protected too little, and moved too slowly.
+                  {t("about_mission_p1")}
                 </p>
                 <p className="text-gray-500 leading-relaxed mb-4">
-                  Today, NekSell powers hundreds of thousands of transactions every month across 47 countries. Our platform gives sellers powerful tools — analytics, affiliate programs, and ad placements — while giving buyers the transparency and security they deserve.
+                  {t("about_mission_p2")}
                 </p>
                 <p className="text-gray-500 leading-relaxed">
-                  Whether you're a solo artisan selling handmade goods or a brand scaling to new markets, NekSell is built for you.
+                  {t("about_mission_p3")}
                 </p>
               </>
             )}
@@ -146,11 +149,11 @@ export default function About() {
                   <ShoppingBag className="w-10 h-10 text-white" />
                 </div>
                 <div className="text-center">
-                  <p className="text-2xl font-extrabold text-gray-800">Since 2026</p>
-                  <p className="text-gray-400 text-sm mt-1">Building the future of commerce</p>
+                  <p className="text-2xl font-extrabold text-gray-800">{t("about_since")}</p>
+                  <p className="text-gray-400 text-sm mt-1">{t("about_future")}</p>
                 </div>
                 <div className="flex gap-3 flex-wrap justify-center">
-                  {["Trusted", "Fast", "Fair", "Global"].map((tag) => (
+                  {[t("about_tag_trusted"), t("about_tag_fast"), t("about_tag_fair"), t("about_tag_global")].map((tag) => (
                     <span key={tag} className="px-3 py-1 bg-orange-50 text-orange-600 rounded-full text-xs font-medium">{tag}</span>
                   ))}
                 </div>
@@ -164,8 +167,8 @@ export default function About() {
       <section className="py-16 bg-gray-50">
         <div className="container mx-auto px-4">
           <div className="text-center mb-12">
-            <span className="text-xs font-semibold uppercase tracking-widest text-orange-500 mb-3 block">What We Stand For</span>
-            <h2 className="text-3xl font-bold text-gray-800">Our core values</h2>
+            <span className="text-xs font-semibold uppercase tracking-widest text-orange-500 mb-3 block">{t("about_values_eyebrow")}</span>
+            <h2 className="text-3xl font-bold text-gray-800">{t("about_values_h2")}</h2>
           </div>
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
             {VALUES.map(({ icon: Icon, title, desc, color, iconColor, iconBg }) => (
@@ -184,9 +187,9 @@ export default function About() {
       {/* ── Team ── */}
       <section className="py-16 container mx-auto px-4">
         <div className="text-center mb-12">
-          <span className="text-xs font-semibold uppercase tracking-widest text-orange-500 mb-3 block">The People Behind NekSell</span>
-          <h2 className="text-3xl font-bold text-gray-800">Meet our team</h2>
-          <p className="text-gray-500 mt-3 max-w-xl mx-auto text-sm">A diverse group of commerce obsessives, engineers, and designers united by the mission to make global trade accessible to all.</p>
+          <span className="text-xs font-semibold uppercase tracking-widest text-orange-500 mb-3 block">{t("about_team_eyebrow")}</span>
+          <h2 className="text-3xl font-bold text-gray-800">{t("about_team_h2")}</h2>
+          <p className="text-gray-500 mt-3 max-w-xl mx-auto text-sm">{t("about_team_desc")}</p>
         </div>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-6 max-w-3xl mx-auto">
           {TEAM.map(({ name, role, avatar, bg }) => (
@@ -203,20 +206,20 @@ export default function About() {
 
       {/* ── CTA ── */}
       <section className="mx-4 mb-16 rounded-2xl bg-gradient-to-r from-orange-500 via-pink-600 to-purple-700 text-white px-8 py-12 text-center">
-        <h3 className="text-2xl md:text-3xl font-extrabold mb-3">Ready to join NekSell?</h3>
-        <p className="text-gray-200 text-sm mb-8 max-w-md mx-auto">Start buying or selling today. It takes less than 2 minutes to create an account.</p>
+        <h3 className="text-2xl md:text-3xl font-extrabold mb-3">{t("about_cta_h3")}</h3>
+        <p className="text-gray-200 text-sm mb-8 max-w-md mx-auto">{t("about_cta_desc")}</p>
         <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
           <Link
             href="/register"
             className="inline-flex items-center gap-2 h-12 px-8 rounded-full bg-white text-orange-600 hover:bg-orange-50 font-semibold text-sm transition-colors"
           >
-            Create Free Account <ArrowRight className="w-4 h-4" />
+            {t("about_create_account")} <ArrowRight className="w-4 h-4" />
           </Link>
           <Link
             href="/contact"
             className="inline-flex items-center gap-2 h-12 px-8 rounded-full border border-white/30 hover:bg-white/10 text-white font-semibold text-sm transition-colors"
           >
-            Contact Us
+            {t("about_contact_us")}
           </Link>
         </div>
       </section>

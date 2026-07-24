@@ -4,6 +4,7 @@ import { Mail, Phone, MapPin, Clock, Send, CheckCircle } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
+import { useI18n } from "@/lib/i18n";
 
 async function fetchCmsPage(slug: string) {
   const r = await fetch(`/api/pages/${slug}`);
@@ -11,65 +12,67 @@ async function fetchCmsPage(slug: string) {
   return r.json();
 }
 
-const CONTACT_ITEMS = [
-  {
-    icon: Mail,
-    label: "Email Us",
-    value: "support@neksell.com",
-    sub: "We reply within 24 hours",
-    href: "mailto:support@neksell.com",
-    color: "text-orange-500",
-    bg: "bg-orange-50",
-  },
-  {
-    icon: Phone,
-    label: "Call Us",
-    value: "+61 415 080 102",
-    sub: "Mon–Fri, 9 AM – 6 PM AEST",
-    href: "tel:+61415080102",
-    color: "text-blue-500",
-    bg: "bg-blue-50",
-  },
-  {
-    icon: MapPin,
-    label: "Our Office",
-    value: "Australia",
-    sub: "Serving customers worldwide",
-    href: "https://maps.google.com",
-    color: "text-pink-500",
-    bg: "bg-pink-50",
-  },
-  {
-    icon: Clock,
-    label: "Business Hours",
-    value: "Mon – Fri: 9 AM – 6 PM",
-    sub: "Weekend: 10 AM – 4 PM",
-    href: null,
-    color: "text-emerald-500",
-    bg: "bg-emerald-50",
-  },
-];
-
-const SUBJECTS = [
-  "General Inquiry",
-  "Order Support",
-  "Seller Application",
-  "Affiliate Program",
-  "Technical Issue",
-  "Partnership",
-  "Press & Media",
-  "Other",
-];
-
 type FormState = { name: string; email: string; subject: string; message: string };
 
 export default function Contact() {
+  const { t } = useI18n();
+
   const { data: cmsPage } = useQuery({
     queryKey: ["cms-page", "contact-us"],
     queryFn: () => fetchCmsPage("contact-us"),
     retry: false,
     staleTime: 1000 * 60 * 5,
   });
+
+  const CONTACT_ITEMS = [
+    {
+      icon: Mail,
+      label: t("contact_email_label"),
+      value: "support@neksell.com",
+      sub: t("contact_email_sub"),
+      href: "mailto:support@neksell.com",
+      color: "text-orange-500",
+      bg: "bg-orange-50",
+    },
+    {
+      icon: Phone,
+      label: t("contact_phone_label"),
+      value: "+61 415 080 102",
+      sub: t("contact_phone_sub"),
+      href: "tel:+61415080102",
+      color: "text-blue-500",
+      bg: "bg-blue-50",
+    },
+    {
+      icon: MapPin,
+      label: t("contact_office_label"),
+      value: "Australia",
+      sub: t("contact_office_sub"),
+      href: "https://maps.google.com",
+      color: "text-pink-500",
+      bg: "bg-pink-50",
+    },
+    {
+      icon: Clock,
+      label: t("contact_hours_label"),
+      value: t("contact_hours_value"),
+      sub: t("contact_hours_sub"),
+      href: null,
+      color: "text-emerald-500",
+      bg: "bg-emerald-50",
+    },
+  ];
+
+  const SUBJECTS = [
+    { key: "contact_subj_general",     label: t("contact_subj_general") },
+    { key: "contact_subj_order",       label: t("contact_subj_order") },
+    { key: "contact_subj_seller",      label: t("contact_subj_seller") },
+    { key: "contact_subj_affiliate",   label: t("contact_subj_affiliate") },
+    { key: "contact_subj_technical",   label: t("contact_subj_technical") },
+    { key: "contact_subj_partnership", label: t("contact_subj_partnership") },
+    { key: "contact_subj_press",       label: t("contact_subj_press") },
+    { key: "contact_subj_other",       label: t("contact_subj_other") },
+  ];
 
   const [form, setForm] = useState<FormState>({ name: "", email: "", subject: "", message: "" });
   const [sending, setSending] = useState(false);
@@ -78,12 +81,12 @@ export default function Contact() {
 
   function validate(): boolean {
     const e: Partial<FormState> = {};
-    if (!form.name.trim())    e.name    = "Name is required";
-    if (!form.email.trim())   e.email   = "Email is required";
-    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) e.email = "Enter a valid email";
-    if (!form.subject)        e.subject = "Please select a subject";
-    if (!form.message.trim()) e.message = "Message is required";
-    else if (form.message.trim().length < 20) e.message = "Message must be at least 20 characters";
+    if (!form.name.trim())    e.name    = t("contact_err_name");
+    if (!form.email.trim())   e.email   = t("contact_err_email");
+    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) e.email = t("contact_err_email_invalid");
+    if (!form.subject)        e.subject = t("contact_err_subject");
+    if (!form.message.trim()) e.message = t("contact_err_message");
+    else if (form.message.trim().length < 20) e.message = t("contact_err_message_short");
     setErrors(e);
     return Object.keys(e).length === 0;
   }
@@ -112,16 +115,16 @@ export default function Contact() {
         </div>
         <div className="relative container mx-auto px-4 text-center max-w-2xl">
           <span className="inline-block px-4 py-1.5 rounded-full bg-orange-500/20 text-orange-400 text-xs font-semibold uppercase tracking-widest mb-6">
-            Get in Touch
+            {t("contact_eyebrow")}
           </span>
           <h1 className="text-4xl md:text-5xl font-extrabold leading-tight mb-5">
-            We'd love to{" "}
+            {t("contact_h1_prefix")}{" "}
             <span className="bg-gradient-to-r from-orange-400 to-pink-400 bg-clip-text text-transparent">
-              hear from you
+              {t("contact_h1_highlight")}
             </span>
           </h1>
           <p className="text-gray-300 text-lg">
-            Have a question, a partnership idea, or need support? Drop us a message and our team will get back to you promptly.
+            {t("contact_hero_desc")}
           </p>
         </div>
       </section>
@@ -162,42 +165,42 @@ export default function Contact() {
                 <div className="w-16 h-16 rounded-full bg-green-50 flex items-center justify-center">
                   <CheckCircle className="w-8 h-8 text-green-500" />
                 </div>
-                <h3 className="text-xl font-bold text-gray-800">Message sent!</h3>
+                <h3 className="text-xl font-bold text-gray-800">{t("contact_sent_title")}</h3>
                 <p className="text-gray-500 text-sm max-w-sm">
-                  Thanks for reaching out, <strong>{form.name}</strong>. We've received your message and will reply to <strong>{form.email}</strong> within 24 hours.
+                  {t("contact_sent_desc")}
                 </p>
                 <button
                   onClick={() => { setSent(false); setForm({ name: "", email: "", subject: "", message: "" }); }}
                   className="mt-4 text-sm text-orange-500 hover:underline font-medium"
                 >
-                  Send another message
+                  {t("contact_send_another")}
                 </button>
               </div>
             ) : (
               <form onSubmit={handleSubmit} noValidate className="space-y-5">
                 <div>
-                  <h2 className="text-xl font-bold text-gray-800 mb-1">Send us a message</h2>
-                  <p className="text-sm text-gray-400">Fill in the form and we'll get back to you within one business day.</p>
+                  <h2 className="text-xl font-bold text-gray-800 mb-1">{t("contact_form_title")}</h2>
+                  <p className="text-sm text-gray-400">{t("contact_form_desc")}</p>
                 </div>
 
                 <div className="grid sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="text-sm font-medium text-gray-700 mb-1.5 block">Full Name <span className="text-red-400">*</span></label>
+                    <label className="text-sm font-medium text-gray-700 mb-1.5 block">{t("contact_fname_label")} <span className="text-red-400">*</span></label>
                     <Input
                       value={form.name}
                       onChange={(e) => set("name", e.target.value)}
-                      placeholder="Jane Smith"
+                      placeholder={t("contact_ph_name")}
                       className={errors.name ? "border-red-400 focus-visible:ring-red-400" : ""}
                     />
                     {errors.name && <p className="text-xs text-red-500 mt-1">{errors.name}</p>}
                   </div>
                   <div>
-                    <label className="text-sm font-medium text-gray-700 mb-1.5 block">Email Address <span className="text-red-400">*</span></label>
+                    <label className="text-sm font-medium text-gray-700 mb-1.5 block">{t("contact_email_field_label")} <span className="text-red-400">*</span></label>
                     <Input
                       type="email"
                       value={form.email}
                       onChange={(e) => set("email", e.target.value)}
-                      placeholder="jane@example.com"
+                      placeholder={t("contact_ph_email")}
                       className={errors.email ? "border-red-400 focus-visible:ring-red-400" : ""}
                     />
                     {errors.email && <p className="text-xs text-red-500 mt-1">{errors.email}</p>}
@@ -205,7 +208,7 @@ export default function Contact() {
                 </div>
 
                 <div>
-                  <label className="text-sm font-medium text-gray-700 mb-1.5 block">Subject <span className="text-red-400">*</span></label>
+                  <label className="text-sm font-medium text-gray-700 mb-1.5 block">{t("contact_subject_label")} <span className="text-red-400">*</span></label>
                   <select
                     value={form.subject}
                     onChange={(e) => set("subject", e.target.value)}
@@ -213,18 +216,18 @@ export default function Contact() {
                       errors.subject ? "border-red-400 focus:ring-red-400" : "border-input"
                     }`}
                   >
-                    <option value="">Select a subject…</option>
-                    {SUBJECTS.map((s) => <option key={s} value={s}>{s}</option>)}
+                    <option value="">{t("contact_subject_placeholder")}</option>
+                    {SUBJECTS.map((s) => <option key={s.key} value={s.label}>{s.label}</option>)}
                   </select>
                   {errors.subject && <p className="text-xs text-red-500 mt-1">{errors.subject}</p>}
                 </div>
 
                 <div>
-                  <label className="text-sm font-medium text-gray-700 mb-1.5 block">Message <span className="text-red-400">*</span></label>
+                  <label className="text-sm font-medium text-gray-700 mb-1.5 block">{t("contact_message_label")} <span className="text-red-400">*</span></label>
                   <Textarea
                     value={form.message}
                     onChange={(e) => set("message", e.target.value)}
-                    placeholder="Tell us how we can help…"
+                    placeholder={t("contact_message_ph")}
                     rows={5}
                     className={errors.message ? "border-red-400 focus-visible:ring-red-400" : ""}
                   />
@@ -247,10 +250,10 @@ export default function Contact() {
                   {sending ? (
                     <span className="flex items-center gap-2">
                       <svg className="animate-spin w-4 h-4" viewBox="0 0 24 24" fill="none"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"/><path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/></svg>
-                      Sending…
+                      {t("contact_sending")}
                     </span>
                   ) : (
-                    <span className="flex items-center gap-2"><Send className="w-4 h-4" /> Send Message</span>
+                    <span className="flex items-center gap-2"><Send className="w-4 h-4" /> {t("contact_send_btn")}</span>
                   )}
                 </Button>
               </form>
@@ -259,13 +262,13 @@ export default function Contact() {
 
           {/* FAQ sidebar */}
           <div className="lg:col-span-2 space-y-5">
-            <h3 className="text-lg font-bold text-gray-800">Frequently asked</h3>
+            <h3 className="text-lg font-bold text-gray-800">{t("contact_faq_title")}</h3>
             {[
-              { q: "How quickly do you respond?", a: "Our support team replies to all inquiries within 24 hours on business days. Urgent order issues are typically resolved within 4 hours." },
-              { q: "I have an issue with my order — what should I do?", a: "Head to your Order History, select the affected order, and click 'Get Help'. For unresolved issues, reach us at support@neksell.com." },
-              { q: "How do I become a seller on NekSell?", a: "Register for a free account, then navigate to your dashboard and apply for a Seller account. Our team reviews applications within 2 business days." },
-              { q: "Is the affiliate program open to everyone?", a: "Yes! Any registered user can apply to our affiliate program from their account dashboard and start earning commissions immediately after approval." },
-              { q: "How do I report a fraudulent listing?", a: "Click the 'Report' flag on any product or seller page. Our Trust & Safety team reviews all reports within 48 hours." },
+              { q: t("contact_faq_q1"), a: t("contact_faq_a1") },
+              { q: t("contact_faq_q2"), a: t("contact_faq_a2") },
+              { q: t("contact_faq_q3"), a: t("contact_faq_a3") },
+              { q: t("contact_faq_q4"), a: t("contact_faq_a4") },
+              { q: t("contact_faq_q5"), a: t("contact_faq_a5") },
             ].map(({ q, a }) => (
               <div key={q} className="bg-gray-50 rounded-xl p-5">
                 <p className="font-semibold text-gray-800 text-sm mb-2">{q}</p>

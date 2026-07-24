@@ -24,12 +24,32 @@ const I18nContext = createContext<I18nCtx | null>(null);
 
 const STORAGE_KEY = "ns_lang";
 
+/** Cache of DB overrides per language so we only fetch once per session per lang */
+const dbOverridesCache: Partial<Record<LangCode, Record<string, string>>> = {};
+
+async function fetchDbOverrides(lang: LangCode): Promise<Record<string, string>> {
+  if (lang === "en") return {};
+  if (dbOverridesCache[lang]) return dbOverridesCache[lang]!;
+  try {
+    const BASE = import.meta.env.BASE_URL?.replace(/\/$/, "") ?? "";
+    const res = await fetch(`${BASE}/api/ui-translations?lang=${lang}`);
+    if (!res.ok) return {};
+    const data = await res.json();
+    dbOverridesCache[lang] = data;
+    return data;
+  } catch {
+    return {};
+  }
+}
+
 export function LanguageProvider({ children }: { children: ReactNode }) {
   const [lang, setLangState] = useState<LangCode>(() => {
     const stored = localStorage.getItem(STORAGE_KEY) as LangCode | null;
     return stored && stored in LANGUAGES ? stored : "en";
   });
   const [countryCode, setCountryCodeState] = useState("US");
+  /** Overrides keyed by lang — avoids cross-language leakage when switching */
+  const [dbOverridesByLang, setDbOverridesByLang] = useState<Partial<Record<LangCode, Record<string, string>>>>({});
 
   const setLang = useCallback((l: LangCode) => {
     setLangState(l);
@@ -45,11 +65,19 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     document.documentElement.dir = LANGUAGES[lang].dir;
     document.documentElement.lang = lang;
+    // Guard against race: only apply result if lang hasn't changed by the time fetch resolves
+    let active = true;
+    fetchDbOverrides(lang).then((overrides) => {
+      if (!active) return;
+      setDbOverridesByLang((prev) => ({ ...prev, [lang]: overrides }));
+    });
+    return () => { active = false; };
   }, [lang]);
 
   const t = useCallback((key: string): string => {
-    return T[lang]?.[key] ?? T.en[key] ?? key;
-  }, [lang]);
+    const overrides = dbOverridesByLang[lang];
+    return overrides?.[key] ?? T[lang]?.[key] ?? T.en[key] ?? key;
+  }, [lang, dbOverridesByLang]);
 
   const availableLangs = COUNTRY_LANGS[countryCode] ?? ["en"];
 

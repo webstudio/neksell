@@ -6,13 +6,17 @@ import { requireAuth, requireRole } from "../middlewares/auth";
 const router = Router();
 const admin = [requireAuth, requireRole("admin")] as const;
 
-function mapPost(p: typeof blogPostsTable.$inferSelect, authorName?: string | null) {
+type TranslationMap = Record<string, Record<string, string>>;
+
+function mapPost(p: typeof blogPostsTable.$inferSelect, authorName?: string | null, lang?: string) {
+  const translations = p.translations as TranslationMap | null | undefined;
+  const t = lang && lang !== "en" && translations ? translations[lang] : undefined;
   return {
     id:              p.id,
     slug:            p.slug,
-    title:           p.title,
-    excerpt:         p.excerpt,
-    content:         p.content,
+    title:           (t?.title || p.title),
+    excerpt:         (t?.excerpt || p.excerpt),
+    content:         (t?.content || p.content),
     cover_image:     p.coverImage,
     author_id:       p.authorId,
     author_name:     authorName ?? null,
@@ -23,6 +27,7 @@ function mapPost(p: typeof blogPostsTable.$inferSelect, authorName?: string | nu
     published_at:    p.publishedAt,
     created_at:      p.createdAt,
     updated_at:      p.updatedAt,
+    translations:    p.translations ?? {},
   };
 }
 
@@ -32,6 +37,7 @@ router.get("/blog", async (req, res): Promise<void> => {
   const limit  = Math.min(parseInt(String(req.query.limit ?? "20"), 10), 100);
   const page   = Math.max(1, parseInt(String(req.query.page ?? "1"), 10));
   const offset = (page - 1) * limit;
+  const lang   = typeof req.query.lang === "string" ? req.query.lang : undefined;
 
   const where = search
     ? and(eq(blogPostsTable.status, "published"), or(ilike(blogPostsTable.title, `%${search}%`), ilike(blogPostsTable.excerpt, `%${search}%`)))
@@ -48,7 +54,7 @@ router.get("/blog", async (req, res): Promise<void> => {
   ]);
 
   res.json({
-    posts: rows.map((r) => mapPost(r.post, r.authorName)),
+    posts: rows.map((r) => mapPost(r.post, r.authorName, lang)),
     total: countRes[0]?.count ?? 0,
     page, limit,
   });
@@ -56,6 +62,7 @@ router.get("/blog", async (req, res): Promise<void> => {
 
 /* ── Public: single published post by slug ── */
 router.get("/blog/:slug", async (req, res): Promise<void> => {
+  const lang = typeof req.query.lang === "string" ? req.query.lang : undefined;
   const rows = await db.select({ post: blogPostsTable, authorName: usersTable.name })
     .from(blogPostsTable)
     .leftJoin(usersTable, eq(blogPostsTable.authorId, usersTable.id))
@@ -63,7 +70,7 @@ router.get("/blog/:slug", async (req, res): Promise<void> => {
     .limit(1);
 
   if (!rows[0]) { res.status(404).json({ error: "Post not found" }); return; }
-  res.json(mapPost(rows[0].post, rows[0].authorName));
+  res.json(mapPost(rows[0].post, rows[0].authorName, lang));
 });
 
 /* ── Admin: list all posts ── */
@@ -131,6 +138,27 @@ router.delete("/admin/blog/:id", ...admin, async (req, res): Promise<void> => {
   const id = parseInt(req.params.id as string, 10);
   await db.delete(blogPostsTable).where(eq(blogPostsTable.id, id));
   res.json({ message: "Post deleted" });
+});
+
+/* ── Admin: save translations for a blog post ── */
+router.patch("/admin/blog/:id/translations", ...admin, async (req, res): Promise<void> => {
+  const id = parseInt(req.params.id as string, 10);
+  const { lang, title, excerpt, content } = req.body as { lang: string; title?: string; excerpt?: string; content?: string };
+  if (!lang) { res.status(400).json({ error: "lang required" }); return; }
+
+  const [existing] = await db.select().from(blogPostsTable).where(eq(blogPostsTable.id, id)).limit(1);
+  if (!existing) { res.status(404).json({ error: "Post not found" }); return; }
+
+  const translations: Record<string, Record<string, string>> = (existing.translations as Record<string, Record<string, string>> | null) ?? {};
+  translations[lang] = {
+    ...(translations[lang] ?? {}),
+    ...(title !== undefined ? { title } : {}),
+    ...(excerpt !== undefined ? { excerpt } : {}),
+    ...(content !== undefined ? { content } : {}),
+  };
+
+  await db.update(blogPostsTable).set({ translations }).where(eq(blogPostsTable.id, id));
+  res.json({ ok: true });
 });
 
 export default router;

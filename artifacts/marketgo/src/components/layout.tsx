@@ -65,13 +65,13 @@ function NewsletterForm() {
         </button>
       </div>
       {status === "success" && (
-        <p className="text-white text-xs font-medium">✓ Thank you for subscribing!</p>
+        <p className="text-white text-xs font-medium">✓ {t("newsletter_success")}</p>
       )}
       {status === "already" && (
-        <p className="text-orange-100 text-xs">You're already subscribed.</p>
+        <p className="text-orange-100 text-xs">{t("newsletter_already")}</p>
       )}
       {status === "error" && (
-        <p className="text-red-200 text-xs">Something went wrong. Please try again.</p>
+        <p className="text-red-200 text-xs">{t("newsletter_error")}</p>
       )}
     </form>
   );
@@ -258,7 +258,7 @@ export const Layout = ({ children }: { children: React.ReactNode }) => {
                         <>
                           <Link href="/seller/dashboard" onClick={() => setUserMenuOpen(false)} className="block px-3 py-2 text-sm text-gray-700 hover:bg-orange-50 hover:text-orange-500">{t("seller_dash")}</Link>
                           <Link href="/seller/storefront" onClick={() => setUserMenuOpen(false)} className="block px-3 py-2 text-sm text-gray-700 hover:bg-orange-50 hover:text-orange-500">{t("my_store")}</Link>
-                          <Link href="/seller/ads" onClick={() => setUserMenuOpen(false)} className="block px-3 py-2 text-sm text-gray-700 hover:bg-orange-50 hover:text-orange-500">📢 Advertise</Link>
+                          <Link href="/seller/ads" onClick={() => setUserMenuOpen(false)} className="block px-3 py-2 text-sm text-gray-700 hover:bg-orange-50 hover:text-orange-500">📢 {t("advertise")}</Link>
                         </>
                       )}
                       {user.role === "admin" && (
@@ -267,11 +267,11 @@ export const Layout = ({ children }: { children: React.ReactNode }) => {
                       {user.role === "affiliate" && (
                         <>
                           <Link href="/affiliate/dashboard" onClick={() => setUserMenuOpen(false)} className="block px-3 py-2 text-sm text-gray-700 hover:bg-orange-50 hover:text-orange-500">{t("affiliate_dash")}</Link>
-                          <Link href="/advertise" onClick={() => setUserMenuOpen(false)} className="block px-3 py-2 text-sm text-gray-700 hover:bg-orange-50 hover:text-orange-500">📢 Advertise</Link>
+                          <Link href="/advertise" onClick={() => setUserMenuOpen(false)} className="block px-3 py-2 text-sm text-gray-700 hover:bg-orange-50 hover:text-orange-500">📢 {t("advertise")}</Link>
                         </>
                       )}
                       {user.role === "buyer" || user.role === "customer" || (!["seller","admin","affiliate"].includes(user.role ?? "")) ? (
-                        <Link href="/advertise" onClick={() => setUserMenuOpen(false)} className="block px-3 py-2 text-sm text-gray-700 hover:bg-orange-50 hover:text-orange-500">📢 Advertise</Link>
+                        <Link href="/advertise" onClick={() => setUserMenuOpen(false)} className="block px-3 py-2 text-sm text-gray-700 hover:bg-orange-50 hover:text-orange-500">📢 {t("advertise")}</Link>
                       ) : null}
                       <div className="border-t border-gray-50 mt-1">
                         <button onClick={() => { logout(); setUserMenuOpen(false); }} className="w-full text-left px-3 py-2 text-sm text-red-500 hover:bg-red-50">{t("logout")}</button>
@@ -356,7 +356,7 @@ export const Layout = ({ children }: { children: React.ReactNode }) => {
               {/* Mobile language switcher */}
               {availableLangs.length > 1 && (
                 <div className="px-3 pt-2 border-t border-gray-100 mt-2">
-                  <p className="text-xs text-gray-400 font-medium mb-2 uppercase tracking-wide">Language</p>
+                  <p className="text-xs text-gray-400 font-medium mb-2 uppercase tracking-wide">{t("language_label")}</p>
                   <div className="flex gap-2 flex-wrap">
                     {availableLangs.map((code) => (
                       <button
@@ -419,7 +419,7 @@ export const Layout = ({ children }: { children: React.ReactNode }) => {
                 )}
               </Link>
               <p className="text-sm text-gray-400 leading-relaxed mb-5">
-                The world's trusted multi-vendor marketplace connecting buyers and sellers across the globe.
+                {t("footer_tagline")}
               </p>
               {/* Social links */}
               <div className="flex gap-3">
@@ -454,12 +454,12 @@ export const Layout = ({ children }: { children: React.ReactNode }) => {
               <p className="text-white font-semibold text-sm mb-4 uppercase tracking-wide">{t("footer_shop_section")}</p>
               <ul className="space-y-2.5 text-sm">
                 {[
-                  { label: "All Products",      href: "/products" },
-                  { label: "Featured Items",     href: "/products?featured=true" },
-                  { label: "Trending Now",       href: "/products?sort=popular" },
-                  { label: "New Arrivals",       href: "/products?sort=newest" },
-                  { label: "Best Sellers",       href: "/products?sort=sales" },
-                  { label: "Today's Deals",      href: "/products?sale=true" },
+                  { label: t("footer_link_all_products"),  href: "/products" },
+                  { label: t("footer_link_featured"),      href: "/products?featured=true" },
+                  { label: t("footer_link_trending"),      href: "/products?sort=popular" },
+                  { label: t("footer_link_new"),           href: "/products?sort=newest" },
+                  { label: t("footer_link_bestsellers"),   href: "/products?sort=sales" },
+                  { label: t("footer_link_deals"),         href: "/products?sale=true" },
                 ].map((l) => (
                   <li key={l.href}>
                     <Link href={l.href} className="hover:text-orange-400 transition-colors">{l.label}</Link>
@@ -473,12 +473,12 @@ export const Layout = ({ children }: { children: React.ReactNode }) => {
               <p className="text-white font-semibold text-sm mb-4 uppercase tracking-wide">{t("footer_customer_svc")}</p>
               <ul className="space-y-2.5 text-sm">
                 {[
-                  { label: "My Orders",          href: "/orders" },
-                  { label: "My Wishlist",        href: "/wishlist" },
-                  { label: "My Profile",         href: "/profile" },
-                  { label: "Submit a Ticket",    href: "/support" },
-                  { label: "Returns & Refunds",  href: "/support" },
-                  { label: "Track Your Order",   href: "/orders" },
+                  { label: t("my_orders"),        href: "/orders" },
+                  { label: t("wishlist"),          href: "/wishlist" },
+                  { label: t("profile"),           href: "/profile" },
+                  { label: t("support_center"),    href: "/support" },
+                  { label: t("footer_returns"),     href: "/support" },
+                  { label: t("track_order"),       href: "/orders" },
                 ].map((l) => (
                   <li key={l.label}>
                     <Link href={l.href} className="hover:text-orange-400 transition-colors">{l.label}</Link>
@@ -492,12 +492,12 @@ export const Layout = ({ children }: { children: React.ReactNode }) => {
               <p className="text-white font-semibold text-sm mb-4 uppercase tracking-wide">{t("footer_sell_earn")}</p>
               <ul className="space-y-2.5 text-sm">
                 {[
-                  { label: "Become a Seller",   href: "/register" },
-                  { label: "Seller Dashboard",  href: "/seller/dashboard" },
-                  { label: "Manage Products",   href: "/seller/products" },
-                  { label: "Affiliate Program", href: "/affiliate/dashboard" },
-                  { label: "Advertise with Us", href: "/advertise" },
-                  { label: "Seller Promo Codes",href: "/seller/promo-codes" },
+                  { label: t("become_seller"),     href: "/register" },
+                  { label: t("seller_dash"),       href: "/seller/dashboard" },
+                  { label: t("footer_manage_products"), href: "/seller/products" },
+                  { label: t("affiliate_dash"),    href: "/affiliate/dashboard" },
+                  { label: t("advertise"),         href: "/advertise" },
+                  { label: t("footer_promo_codes"), href: "/seller/promo-codes" },
                 ].map((l) => (
                   <li key={l.label}>
                     <Link href={l.href} className="hover:text-orange-400 transition-colors">{l.label}</Link>
@@ -511,10 +511,10 @@ export const Layout = ({ children }: { children: React.ReactNode }) => {
               <p className="text-white font-semibold text-sm mb-4 uppercase tracking-wide">{t("footer_company")}</p>
               <ul className="space-y-2.5 text-sm">
                 {[
-                  { label: "About Us",   href: "/about" },
-                  { label: "Contact Us", href: "/contact" },
-                  { label: "Careers",    href: "/careers" },
-                  { label: "Blog",       href: "/blog" },
+                  { label: t("footer_about"),   href: "/about" },
+                  { label: t("footer_contact"), href: "/contact" },
+                  { label: t("footer_careers"), href: "/careers" },
+                  { label: t("footer_blog"),    href: "/blog" },
                 ].map((l) => (
                   <li key={l.label}>
                     <Link href={l.href} className="hover:text-orange-400 transition-colors">{l.label}</Link>
@@ -523,7 +523,7 @@ export const Layout = ({ children }: { children: React.ReactNode }) => {
               </ul>
 
               {/* Contact */}
-              <p className="text-white font-semibold text-sm mt-6 mb-3 uppercase tracking-wide">Contact</p>
+              <p className="text-white font-semibold text-sm mt-6 mb-3 uppercase tracking-wide">{t("footer_contact_us")}</p>
               <ul className="space-y-2 text-sm text-gray-400">
                 <li className="flex items-start gap-2">
                   <svg className="w-4 h-4 mt-0.5 shrink-0 text-orange-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>

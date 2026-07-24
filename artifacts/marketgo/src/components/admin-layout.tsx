@@ -2,7 +2,7 @@ import { Link, useLocation, Redirect } from "wouter";
 import {
   LayoutDashboard, Users, Store, Package, ShoppingBag, LifeBuoy, Star,
   ChevronRight, LogOut, ExternalLink, Menu, X, FileText, DollarSign,
-  Settings, Percent, LayoutGrid, Layers, Ruler, Truck, Tag, Megaphone, Crown, Link2, Building2, Mail, RotateCcw,
+  Settings, Percent, LayoutGrid, Layers, Ruler, Truck, Tag, Megaphone, Crown, Link2, Building2, Mail, RotateCcw, Globe,
 } from "lucide-react";
 import { useState } from "react";
 import { useAuth } from "../lib/auth";
@@ -39,9 +39,10 @@ const NAV: NavItem[] = [
   { href: "/admin/affiliates",     label: "Affiliates",       icon: Link2 },
 
   { section: "Configure" },
-  { href: "/admin/shipping",   label: "Shipping",         icon: Truck },
-  { href: "/admin/taxes",      label: "Tax Rates",        icon: Percent },
-  { href: "/admin/settings",   label: "Settings",         icon: Settings },
+  { href: "/admin/shipping",     label: "Shipping",         icon: Truck },
+  { href: "/admin/taxes",        label: "Tax Rates",        icon: Percent },
+  { href: "/admin/translations", label: "Translations",     icon: Globe },
+  { href: "/admin/settings",     label: "Settings",         icon: Settings },
 ];
 
 function Sidebar({ onClose }: { onClose?: () => void }) {

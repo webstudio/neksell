@@ -33,6 +33,7 @@ import bulkUploadRouter from "./bulk-upload";
 import b2bRouter from "./b2b";
 import newsletterRouter from "./newsletter";
 import returnsRouter from "./returns";
+import uiTranslationsRouter from "./ui-translations";
 
 const router: IRouter = Router();
 
@@ -70,5 +71,6 @@ router.use(bulkUploadRouter);
 router.use(b2bRouter);
 router.use(newsletterRouter);
 router.use(returnsRouter);
+router.use(uiTranslationsRouter);
 
 export default router;

@@ -1,8 +1,6 @@
 import { Link } from "wouter";
 import { useQuery } from "@tanstack/react-query";
 import {
-  useListFeaturedProducts,
-  useListCategories,
   useListSellers,
   useListProducts,
   useGetB2bModuleStatus,
@@ -12,6 +10,8 @@ import {
   getGetB2bModuleStatusQueryKey,
   getListB2bVendorsQueryKey,
 } from "@workspace/api-client-react";
+
+const BASE_URL = import.meta.env.BASE_URL?.replace(/\/$/, "") ?? "";
 import { ProductCard } from "@/components/product-card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ArrowRight, Star, BadgeCheck, ShoppingBag, Package, ChevronLeft, ChevronRight, BookOpen, Calendar, User, Building2 } from "lucide-react";
@@ -341,6 +341,7 @@ function B2bVendorCarousel({ vendors, isLoading }: { vendors: any[]; isLoading: 
 type BlogPost = { id: number; slug: string; title: string; excerpt: string | null; cover_image: string | null; author_name: string | null; published_at: string | null };
 
 function BlogCard({ post }: { post: BlogPost }) {
+  const { t } = useI18n();
   return (
     <Link
       href={`/blog/${post.slug}`}
@@ -368,7 +369,7 @@ function BlogCard({ post }: { post: BlogPost }) {
           )}
         </div>
         <div className="mt-3 flex items-center gap-1 text-sm font-medium text-orange-500 group-hover:gap-2 transition-all">
-          Read more <ArrowRight className="w-3.5 h-3.5" />
+          {t("blog_read_more")} <ArrowRight className="w-3.5 h-3.5" />
         </div>
       </div>
     </Link>
@@ -754,21 +755,31 @@ function FeaturedCarousel({
 
 /* ─── Main page ──────────────────────────────────────────────── */
 export default function Home() {
-  const { t } = useI18n();
-  const { data: featured, isLoading } = useListFeaturedProducts();
-  const { data: categories } = useListCategories({});
+  const { t, lang } = useI18n();
+  const langParam = lang !== "en" ? { lang } as any : {};
+  const langQ = lang !== "en" ? `?lang=${lang}` : "";
+  const { data: featured, isLoading } = useQuery<{ products: any[] }>({
+    queryKey: ["featured-products", lang],
+    queryFn: () => fetch(`${BASE_URL}/api/products/featured${langQ}`).then((r) => r.json()),
+    staleTime: 60_000,
+  });
+  const { data: categories } = useQuery<any[]>({
+    queryKey: ["categories", lang],
+    queryFn: () => fetch(`${BASE_URL}/api/categories${langQ}`).then((r) => r.json()),
+    staleTime: 60_000,
+  });
   const { data: sellersData, isLoading: sellersLoading } = useListSellers(
     { limit: 20 },
     { query: { staleTime: 60_000, queryKey: getListSellersQueryKey({ limit: 20 }) } }
   );
   const { data: blogData, isLoading: blogLoading } = useQuery<{ posts: BlogPost[] }>({
-    queryKey: ["blog-home"],
-    queryFn: () => fetch("/api/blog?limit=4").then((r) => r.json()),
+    queryKey: ["blog-home", lang],
+    queryFn: () => fetch(`/api/blog?limit=4${lang !== "en" ? `&lang=${lang}` : ""}`).then((r) => r.json()),
     staleTime: 60_000,
   });
   const { data: recentData, isLoading: recentLoading } = useListProducts(
-    { limit: 20, sort: "newest", is_b2b: false },
-    { query: { staleTime: 60_000, queryKey: getListProductsQueryKey({ limit: 20, sort: "newest", is_b2b: false }) } }
+    { limit: 20, sort: "newest", is_b2b: false, ...langParam },
+    { query: { staleTime: 60_000, queryKey: [...getListProductsQueryKey({ limit: 20, sort: "newest", is_b2b: false }), lang] } }
   );
   const { data: b2bStatus } = useGetB2bModuleStatus({
     query: { staleTime: 60_000, queryKey: getGetB2bModuleStatusQueryKey() },
@@ -779,8 +790,8 @@ export default function Home() {
     { query: { staleTime: 60_000, enabled: b2bEnabled, queryKey: getListB2bVendorsQueryKey({ limit: 20 }) } }
   );
   const { data: b2bProductsData, isLoading: b2bProductsLoading } = useListProducts(
-    { limit: 20, is_b2b: true },
-    { query: { staleTime: 60_000, enabled: b2bEnabled, queryKey: getListProductsQueryKey({ limit: 20, is_b2b: true }) } }
+    { limit: 20, is_b2b: true, ...langParam },
+    { query: { staleTime: 60_000, enabled: b2bEnabled, queryKey: [...getListProductsQueryKey({ limit: 20, is_b2b: true }), lang] } }
   );
 
   const categoryMap = new Map<number, string>(
@@ -842,7 +853,7 @@ export default function Home() {
         <div className="flex items-start justify-between gap-3 mb-6">
           <div className="min-w-0">
             <h2 className="text-xl sm:text-2xl font-bold text-gray-800">{t("featured_prod")}</h2>
-            <p className="text-sm text-gray-400 mt-1">Hand-picked products from our top sellers</p>
+            <p className="text-sm text-gray-400 mt-1">{t("home_featured_sub")}</p>
           </div>
           <Link href="/products?featured=true" className="shrink-0 mt-1 text-sm text-orange-500 hover:underline font-medium flex items-center gap-1">
             {t("view_all")} <ArrowRight className="w-3.5 h-3.5" />
@@ -859,11 +870,11 @@ export default function Home() {
       <section className="container mx-auto px-4 pb-12 pt-2">
         <div className="flex items-start justify-between gap-3 mb-6">
           <div className="min-w-0">
-            <h2 className="text-xl sm:text-2xl font-bold text-gray-800">Recent Products</h2>
-            <p className="text-sm text-gray-400 mt-1">The latest additions to our marketplace</p>
+            <h2 className="text-xl sm:text-2xl font-bold text-gray-800">{t("home_recent")}</h2>
+            <p className="text-sm text-gray-400 mt-1">{t("home_recent_sub")}</p>
           </div>
           <Link href="/products?sort=newest" className="shrink-0 mt-1 text-sm text-orange-500 hover:underline font-medium flex items-center gap-1">
-            View all <ArrowRight className="w-3.5 h-3.5" />
+            {t("view_all")} <ArrowRight className="w-3.5 h-3.5" />
           </Link>
         </div>
 
@@ -900,9 +911,9 @@ export default function Home() {
             <div className="flex items-start justify-between gap-3 mb-8">
               <div className="min-w-0">
                 <h2 className="text-xl sm:text-2xl font-bold text-gray-800 flex items-center gap-2">
-                  <Building2 className="w-6 h-6 text-blue-500 shrink-0" /> B2B Bulk Vendors
+                  <Building2 className="w-6 h-6 text-blue-500 shrink-0" /> {t("home_b2b_vendors")}
                 </h2>
-                <p className="text-sm text-gray-400 mt-1">Verified wholesale suppliers offering bulk pricing</p>
+                <p className="text-sm text-gray-400 mt-1">{t("home_b2b_vendors_sub")}</p>
               </div>
               <Link
                 href="/b2b-vendors"
@@ -924,9 +935,9 @@ export default function Home() {
             <div className="flex items-start justify-between gap-3 mb-6">
               <div className="min-w-0">
                 <h2 className="text-xl sm:text-2xl font-bold text-gray-800 flex items-center gap-2">
-                  <Package className="w-6 h-6 text-blue-500 shrink-0" /> B2B Bulk Products
+                  <Package className="w-6 h-6 text-blue-500 shrink-0" /> {t("b2b_bulk_title")}
                 </h2>
-                <p className="text-sm text-gray-400 mt-1">Wholesale products with bulk pricing and minimum order quantities</p>
+                <p className="text-sm text-gray-400 mt-1">{t("b2b_bulk_desc")}</p>
               </div>
               <Link
                 href="/products?is_b2b=true"
@@ -970,14 +981,14 @@ export default function Home() {
         <section className="container mx-auto px-4 py-10">
           <div className="flex items-start justify-between gap-3 mb-8">
             <div className="min-w-0">
-              <h2 className="text-xl sm:text-2xl font-bold text-gray-800">From Our Blog</h2>
-              <p className="text-sm text-gray-400 mt-1">Tips, trends, and stories from the NekSell community</p>
+              <h2 className="text-xl sm:text-2xl font-bold text-gray-800">{t("home_blog")}</h2>
+              <p className="text-sm text-gray-400 mt-1">{t("home_blog_sub")}</p>
             </div>
             <Link
               href="/blog"
               className="shrink-0 mt-1 text-sm text-orange-500 hover:underline font-medium flex items-center gap-1"
             >
-              View all <ArrowRight className="w-3.5 h-3.5" />
+              {t("view_all")} <ArrowRight className="w-3.5 h-3.5" />
             </Link>
           </div>
           <BlogCarousel posts={blogData?.posts ?? []} isLoading={blogLoading} />

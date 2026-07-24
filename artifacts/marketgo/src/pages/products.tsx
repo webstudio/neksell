@@ -1,17 +1,20 @@
 import { useState } from "react";
 import { useLocation } from "wouter";
-import { useListProducts, useListCategories, ListProductsSort } from "@workspace/api-client-react";
+import { useQuery } from "@tanstack/react-query";
+import { useListProducts, ListProductsSort } from "@workspace/api-client-react";
 import { ProductCard } from "@/components/product-card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { SlidersHorizontal } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
+
+const BASE_URL = import.meta.env.BASE_URL?.replace(/\/$/, "") ?? "";
 
 export default function Products() {
   const [location] = useLocation();
   const params = new URLSearchParams(
     typeof window !== "undefined" ? window.location.search : ""
   );
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
 
   const [sort, setSort] = useState<ListProductsSort>(
     (params.get("sort") as ListProductsSort) ?? "newest"
@@ -29,9 +32,15 @@ export default function Products() {
     limit: 40,
     ...(isFeatured ? { featured: true } : {}),
     ...(isB2b ? { is_b2b: true } : {}),
+    ...(lang !== "en" ? { lang } as any : {}),
   });
 
-  const { data: categories } = useListCategories({});
+  const langQ = lang !== "en" ? `?lang=${lang}` : "";
+  const { data: categories } = useQuery<any[]>({
+    queryKey: ["categories", lang],
+    queryFn: () => fetch(`${BASE_URL}/api/categories${langQ}`).then((r) => r.json()),
+    staleTime: 60_000,
+  });
 
   const categoryMap = new Map<number, string>(
     categories?.map((c) => [c.id, c.name]) ?? []

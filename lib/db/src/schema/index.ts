@@ -34,3 +34,4 @@ export * from "./exchange-rates";
 export * from "./b2b";
 export * from "./newsletter";
 export * from "./returns";
+export * from "./ui-translations";

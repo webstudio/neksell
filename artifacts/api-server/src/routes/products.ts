@@ -19,12 +19,23 @@ function mapVariant(v: typeof productVariantsTable.$inferSelect) {
   };
 }
 
+const SUPPORTED_LANGS = ["en", "ar", "id", "zh", "ur"];
+
+// Apply translation overlay from the translations JSONB column
+function applyProductTranslation(base: Record<string, unknown>, translations: unknown, lang?: string): Record<string, unknown> {
+  if (!lang || lang === "en" || !translations || typeof translations !== "object") return base;
+  const t = (translations as Record<string, Record<string, string>>)[lang];
+  if (!t) return base;
+  return { ...base, ...(t.name ? { name: t.name } : {}), ...(t.description ? { description: t.description } : {}) };
+}
+
 // Helper: map DB product to API shape (title -> name)
 function mapProduct(
   p: typeof productsTable.$inferSelect,
   s?: typeof sellersTable.$inferSelect | null,
+  lang?: string,
 ) {
-  return {
+  const base = {
     id: p.id,
     seller_id: p.sellerId,
     category_id: p.categoryId,
@@ -47,17 +58,20 @@ function mapProduct(
     review_count: p.reviewCount,
     created_at: p.createdAt,
     seller: s ? { id: s.id, business_name: s.businessName } : undefined,
-  };
+    translations: p.translations ?? {},
+  } as Record<string, unknown>;
+  return applyProductTranslation(base, p.translations, lang);
 }
 
-router.get("/products/featured", async (_req, res): Promise<void> => {
+router.get("/products/featured", async (req, res): Promise<void> => {
+  const lang = typeof req.query.lang === "string" ? req.query.lang : undefined;
   const rows = await db
     .select({ product: productsTable, seller: sellersTable })
     .from(productsTable)
     .leftJoin(sellersTable, eq(productsTable.sellerId, sellersTable.id))
     .where(and(eq(productsTable.isFeatured, true), eq(productsTable.status, "active")))
     .limit(8);
-  res.json(rows.map(({ product, seller }) => mapProduct(product, seller)));
+  res.json(rows.map(({ product, seller }) => mapProduct(product, seller, lang)));
 });
 
 router.get("/products", async (req, res): Promise<void> => {
@@ -109,7 +123,8 @@ router.get("/products", async (req, res): Promise<void> => {
     db.select({ count: sql<number>`count(*)::int` }).from(productsTable).where(whereClause),
   ]);
 
-  res.json({ products: rows.map(({ product, seller }) => mapProduct(product, seller)), total: countResult[0]?.count ?? 0, page, limit });
+  const lang = typeof req.query.lang === "string" ? req.query.lang : undefined;
+  res.json({ products: rows.map(({ product, seller }) => mapProduct(product, seller, lang)), total: countResult[0]?.count ?? 0, page, limit });
 });
 
 router.get("/products/:id", async (req, res): Promise<void> => {
@@ -156,7 +171,8 @@ router.get("/products/:id", async (req, res): Promise<void> => {
     .where(eq(productVariantsTable.productId, id))
     .orderBy(asc(productVariantsTable.sortOrder), asc(productVariantsTable.id));
 
-  res.json({ ...mapProduct(product), seller, category, reviews, variants: variantRows.map(mapVariant) });
+  const lang = typeof req.query.lang === "string" ? req.query.lang : undefined;
+  res.json({ ...mapProduct(product, null, lang), seller, category, reviews, variants: variantRows.map(mapVariant) });
 });
 
 router.post("/products", requireAuth, async (req: AuthRequest, res): Promise<void> => {
@@ -289,6 +305,27 @@ router.delete("/products/:id", requireAuth, async (req: AuthRequest, res): Promi
 
   await db.delete(productsTable).where(eq(productsTable.id, id));
   res.json({ message: "Product deleted" });
+});
+
+/* ── Admin: save translations for a product ── */
+router.patch("/admin/products/:id/translations", requireAuth, async (req: AuthRequest, res): Promise<void> => {
+  if (req.user!.role !== "admin") { res.status(403).json({ error: "Forbidden" }); return; }
+  const id = parseInt(Array.isArray(req.params.id) ? req.params.id[0] : req.params.id, 10);
+  const { lang, name, description } = req.body as { lang: string; name?: string; description?: string };
+  if (!lang) { res.status(400).json({ error: "lang required" }); return; }
+
+  const [existing] = await db.select().from(productsTable).where(eq(productsTable.id, id));
+  if (!existing) { res.status(404).json({ error: "Product not found" }); return; }
+
+  const translations: Record<string, Record<string, string>> = (existing.translations as Record<string, Record<string, string>> | null) ?? {};
+  translations[lang] = {
+    ...(translations[lang] ?? {}),
+    ...(name !== undefined ? { name } : {}),
+    ...(description !== undefined ? { description } : {}),
+  };
+
+  await db.update(productsTable).set({ translations }).where(eq(productsTable.id, id));
+  res.json({ ok: true });
 });
 
 export default router;

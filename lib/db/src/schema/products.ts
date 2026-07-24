@@ -1,4 +1,4 @@
-import { pgTable, serial, integer, text, real, boolean, timestamp } from "drizzle-orm/pg-core";
+import { pgTable, serial, integer, text, real, boolean, timestamp, jsonb } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod/v4";
 import { sellersTable } from "./sellers";
@@ -33,6 +33,7 @@ export const productsTable = pgTable("products", {
   moq: integer("moq"),
   affiliateEnabled: boolean("affiliate_enabled").notNull().default(false),
   affiliateCommissionRate: real("affiliate_commission_rate"),
+  translations: jsonb("translations").notNull().default({}),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });

@@ -10,6 +10,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { LifeBuoy, Plus, MessageSquare, Clock, CheckCircle2, AlertCircle, ChevronLeft, Send, Calendar } from "lucide-react";
 import { TicketThread } from "@/components/ticket-thread";
+import { useI18n } from "@/lib/i18n";
 
 const TOKEN = () => localStorage.getItem("token");
 async function apiFetch(path: string, opts: RequestInit = {}) {
@@ -28,12 +29,6 @@ type Ticket = {
   message_count?: number;
 };
 
-const STATUS_STYLE: Record<string, { cls: string; label: string; icon: React.ElementType }> = {
-  open:        { cls: "bg-red-100 text-red-700",         label: "Open",        icon: AlertCircle },
-  in_progress: { cls: "bg-blue-100 text-blue-700",       label: "In Progress", icon: Clock },
-  resolved:    { cls: "bg-emerald-100 text-emerald-700", label: "Resolved",    icon: CheckCircle2 },
-  closed:      { cls: "bg-gray-100 text-gray-500",       label: "Closed",      icon: CheckCircle2 },
-};
 const PRIORITY_CLS: Record<string, string> = {
   low: "bg-gray-100 text-gray-500", medium: "bg-amber-100 text-amber-700",
   high: "bg-orange-100 text-orange-700", urgent: "bg-red-100 text-red-700",
@@ -43,6 +38,14 @@ export default function Support() {
   const { user } = useAuth();
   const qc = useQueryClient();
   const { toast } = useToast();
+  const { t } = useI18n();
+
+  const STATUS_STYLE: Record<string, { cls: string; label: string; icon: React.ElementType }> = {
+    open:        { cls: "bg-red-100 text-red-700",         label: t("support_status_open"),        icon: AlertCircle },
+    in_progress: { cls: "bg-blue-100 text-blue-700",       label: t("support_status_in_progress"), icon: Clock },
+    resolved:    { cls: "bg-emerald-100 text-emerald-700", label: t("support_status_resolved"),    icon: CheckCircle2 },
+    closed:      { cls: "bg-gray-100 text-gray-500",       label: t("support_status_closed"),      icon: CheckCircle2 },
+  };
 
   const [createOpen, setCreateOpen] = useState(false);
   const [selected, setSelected] = useState<Ticket | null>(null);
@@ -76,8 +79,8 @@ export default function Support() {
     return (
       <div className="max-w-2xl mx-auto px-4 py-20 text-center">
         <LifeBuoy className="w-14 h-14 text-gray-200 mx-auto mb-4" />
-        <h2 className="text-xl font-bold text-gray-700 mb-2">Sign in to view your tickets</h2>
-        <p className="text-gray-400 text-sm">Please log in to create or view support tickets.</p>
+        <h2 className="text-xl font-bold text-gray-700 mb-2">{t("support_sign_in_required")}</h2>
+        <p className="text-gray-400 text-sm">{t("support_login_desc")}</p>
       </div>
     );
   }
@@ -87,11 +90,11 @@ export default function Support() {
       {/* Header */}
       <div className="flex items-center justify-between mb-8">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Support Center</h1>
-          <p className="text-sm text-gray-400 mt-0.5">Get help from our support team</p>
+          <h1 className="text-2xl font-bold text-gray-900">{t("support_center")}</h1>
+          <p className="text-sm text-gray-400 mt-0.5">{t("support_center_desc")}</p>
         </div>
         <Button onClick={() => setCreateOpen(true)} className="bg-orange-500 hover:bg-orange-600 gap-2">
-          <Plus className="w-4 h-4" /> New Ticket
+          <Plus className="w-4 h-4" /> {t("support_new_ticket")}
         </Button>
       </div>
 
@@ -107,7 +110,7 @@ export default function Support() {
               <p className="font-bold text-gray-900 truncate">{selected.subject}</p>
               <div className="flex items-center gap-2 mt-0.5">
                 <span className={`inline-flex items-center gap-1 text-xs font-medium px-2 py-0.5 rounded-full ${STATUS_STYLE[selectedStatus]?.cls ?? ""}`}>
-                  {selectedStatus.replace("_", " ")}
+                  {STATUS_STYLE[selectedStatus]?.label ?? selectedStatus.replace("_", " ")}
                 </span>
                 <span className={`text-xs font-medium px-2 py-0.5 rounded-full capitalize ${PRIORITY_CLS[selected.priority]}`}>
                   {selected.priority}
@@ -140,10 +143,10 @@ export default function Support() {
           ) : tickets.length === 0 ? (
             <div className="text-center py-20">
               <LifeBuoy className="w-14 h-14 text-gray-200 mx-auto mb-4" />
-              <h3 className="text-lg font-semibold text-gray-600 mb-1">No support tickets yet</h3>
-              <p className="text-gray-400 text-sm mb-6">Need help? Submit a ticket and we'll get back to you.</p>
+              <h3 className="text-lg font-semibold text-gray-600 mb-1">{t("support_no_tickets")}</h3>
+              <p className="text-gray-400 text-sm mb-6">{t("support_no_tickets_desc")}</p>
               <Button onClick={() => setCreateOpen(true)} className="bg-orange-500 hover:bg-orange-600 gap-2">
-                <Plus className="w-4 h-4" /> Create your first ticket
+                <Plus className="w-4 h-4" /> {t("support_create_first")}
               </Button>
             </div>
           ) : (
@@ -190,46 +193,46 @@ export default function Support() {
       {/* Create ticket dialog */}
       <Dialog open={createOpen} onOpenChange={setCreateOpen}>
         <DialogContent className="sm:max-w-lg">
-          <DialogHeader><DialogTitle>Create Support Ticket</DialogTitle></DialogHeader>
+          <DialogHeader><DialogTitle>{t("support_create_title")}</DialogTitle></DialogHeader>
           <div className="space-y-4 pt-1">
             <div className="space-y-1.5">
-              <Label>Subject</Label>
-              <Input value={form.subject} onChange={(e) => setForm((f) => ({ ...f, subject: e.target.value }))} placeholder="Brief description of your issue" />
+              <Label>{t("support_subject_label")}</Label>
+              <Input value={form.subject} onChange={(e) => setForm((f) => ({ ...f, subject: e.target.value }))} placeholder={t("support_subject_ph")} />
             </div>
             <div className="space-y-1.5">
-              <Label>Message</Label>
-              <Textarea value={form.message} onChange={(e) => setForm((f) => ({ ...f, message: e.target.value }))} placeholder="Describe your issue in detail…" rows={4} />
+              <Label>{t("support_message_label")}</Label>
+              <Textarea value={form.message} onChange={(e) => setForm((f) => ({ ...f, message: e.target.value }))} placeholder={t("support_message_ph")} rows={4} />
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1.5">
-                <Label>Priority</Label>
+                <Label>{t("support_priority_label")}</Label>
                 <Select value={form.priority} onValueChange={(v) => setForm((f) => ({ ...f, priority: v }))}>
                   <SelectTrigger><SelectValue /></SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="low">Low</SelectItem>
-                    <SelectItem value="medium">Medium</SelectItem>
-                    <SelectItem value="high">High</SelectItem>
-                    <SelectItem value="urgent">Urgent</SelectItem>
+                    <SelectItem value="low">{t("support_prio_low")}</SelectItem>
+                    <SelectItem value="medium">{t("support_prio_medium")}</SelectItem>
+                    <SelectItem value="high">{t("support_prio_high")}</SelectItem>
+                    <SelectItem value="urgent">{t("support_prio_urgent")}</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
               <div className="space-y-1.5">
-                <Label>Category</Label>
+                <Label>{t("support_category_label")}</Label>
                 <Select value={form.category} onValueChange={(v) => setForm((f) => ({ ...f, category: v }))}>
                   <SelectTrigger><SelectValue /></SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="general">General</SelectItem>
-                    <SelectItem value="billing">Billing</SelectItem>
-                    <SelectItem value="technical">Technical</SelectItem>
-                    <SelectItem value="account">Account</SelectItem>
-                    <SelectItem value="order">Order</SelectItem>
+                    <SelectItem value="general">{t("support_cat_general")}</SelectItem>
+                    <SelectItem value="billing">{t("support_cat_billing")}</SelectItem>
+                    <SelectItem value="technical">{t("support_cat_technical")}</SelectItem>
+                    <SelectItem value="account">{t("support_cat_account")}</SelectItem>
+                    <SelectItem value="order">{t("support_cat_order")}</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
             </div>
             <Button onClick={() => createTicket.mutate(form)} disabled={createTicket.isPending || !form.subject || !form.message} className="w-full bg-orange-500 hover:bg-orange-600 gap-2">
               <Send className="w-4 h-4" />
-              {createTicket.isPending ? "Submitting…" : "Submit Ticket"}
+              {createTicket.isPending ? t("support_submitting") : t("support_submit_ticket")}
             </Button>
           </div>
         </DialogContent>

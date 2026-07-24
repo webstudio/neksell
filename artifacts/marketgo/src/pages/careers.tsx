@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "wouter";
 import { Briefcase, MapPin, Clock, ArrowRight, Loader2, Users, Globe, Zap, Heart } from "lucide-react";
+import { useI18n } from "@/lib/i18n";
 
 async function fetchCmsPage(slug: string) {
   const r = await fetch(`/api/pages/${slug}`);
@@ -8,65 +9,67 @@ async function fetchCmsPage(slug: string) {
   return r.json();
 }
 
-const OPEN_ROLES = [
-  {
-    title: "Senior Full-Stack Engineer",
-    team: "Engineering",
-    location: "Remote",
-    type: "Full-time",
-    color: "bg-blue-50 text-blue-600",
-  },
-  {
-    title: "Product Designer (UI/UX)",
-    team: "Design",
-    location: "Remote",
-    type: "Full-time",
-    color: "bg-purple-50 text-purple-600",
-  },
-  {
-    title: "Growth Marketing Manager",
-    team: "Marketing",
-    location: "Australia / Remote",
-    type: "Full-time",
-    color: "bg-orange-50 text-orange-600",
-  },
-  {
-    title: "Seller Success Manager",
-    team: "Operations",
-    location: "Remote",
-    type: "Full-time",
-    color: "bg-green-50 text-green-600",
-  },
-  {
-    title: "Data Analyst",
-    team: "Analytics",
-    location: "Remote",
-    type: "Full-time",
-    color: "bg-pink-50 text-pink-600",
-  },
-  {
-    title: "Customer Support Specialist",
-    team: "Support",
-    location: "Remote",
-    type: "Part-time / Full-time",
-    color: "bg-teal-50 text-teal-600",
-  },
-];
-
-const PERKS = [
-  { icon: Globe, label: "Remote-first",       desc: "Work from anywhere in the world" },
-  { icon: Zap,   label: "Fast growth",         desc: "Real ownership, real impact from day one" },
-  { icon: Heart, label: "Great benefits",      desc: "$2K learning budget, unlimited PTO, full health cover" },
-  { icon: Users, label: "Diverse team",        desc: "30+ nationalities, inclusive by design" },
-];
-
 export default function Careers() {
+  const { t } = useI18n();
+
   const { data: page, isLoading } = useQuery({
     queryKey: ["cms-page", "careers"],
     queryFn: () => fetchCmsPage("careers"),
     retry: false,
     staleTime: 1000 * 60 * 5,
   });
+
+  const OPEN_ROLES = [
+    {
+      title: t("careers_role_fullstack"),
+      team: t("careers_team_engineering"),
+      location: t("careers_location_remote"),
+      type: t("careers_type_fulltime"),
+      color: "bg-blue-50 text-blue-600",
+    },
+    {
+      title: t("careers_role_designer"),
+      team: t("careers_team_design"),
+      location: t("careers_location_remote"),
+      type: t("careers_type_fulltime"),
+      color: "bg-purple-50 text-purple-600",
+    },
+    {
+      title: t("careers_role_marketing"),
+      team: t("careers_team_marketing"),
+      location: t("careers_loc_au_remote"),
+      type: t("careers_type_fulltime"),
+      color: "bg-orange-50 text-orange-600",
+    },
+    {
+      title: t("careers_role_seller_mgr"),
+      team: t("careers_team_operations"),
+      location: t("careers_location_remote"),
+      type: t("careers_type_fulltime"),
+      color: "bg-green-50 text-green-600",
+    },
+    {
+      title: t("careers_role_analyst"),
+      team: t("careers_team_analytics"),
+      location: t("careers_location_remote"),
+      type: t("careers_type_fulltime"),
+      color: "bg-pink-50 text-pink-600",
+    },
+    {
+      title: t("careers_role_support_spec"),
+      team: t("careers_team_support"),
+      location: t("careers_location_remote"),
+      type: t("careers_type_parttime"),
+      color: "bg-teal-50 text-teal-600",
+    },
+  ];
+
+  const PERKS = [
+    { icon: Globe, label: t("careers_perk_remote"),   desc: t("careers_perk_remote_desc") },
+    { icon: Zap,   label: t("careers_perk_growth"),   desc: t("careers_perk_growth_desc") },
+    { icon: Heart, label: t("careers_perk_benefits"), desc: t("careers_perk_benefits_desc") },
+    { icon: Users, label: t("careers_perk_team"),     desc: t("careers_perk_team_desc") },
+  ];
 
   return (
     <div className="min-h-screen bg-white">
@@ -78,23 +81,19 @@ export default function Careers() {
         </div>
         <div className="relative container mx-auto px-4 text-center max-w-3xl">
           <span className="inline-block px-4 py-1.5 rounded-full bg-orange-500/20 text-orange-400 text-xs font-semibold uppercase tracking-widest mb-6">
-            We're Hiring
+            {t("careers_hiring")}
           </span>
           <h1 className="text-4xl md:text-5xl font-extrabold leading-tight mb-6">
-            Build the future of{" "}
-            <span className="bg-gradient-to-r from-orange-400 to-pink-400 bg-clip-text text-transparent">
-              global commerce
-            </span>
+            {t("careers_h1")}
           </h1>
           <p className="text-lg text-gray-300 leading-relaxed mb-8">
-            Join a team of curious, driven people building a marketplace that empowers
-            millions of buyers and sellers across 47 countries.
+            {t("careers_hero_desc")}
           </p>
           <a
             href="#open-roles"
             className="inline-flex items-center gap-2 h-12 px-7 rounded-full bg-orange-500 hover:bg-orange-600 text-white font-semibold text-sm transition-colors"
           >
-            View Open Roles <ArrowRight className="w-4 h-4" />
+            {t("careers_view_roles")} <ArrowRight className="w-4 h-4" />
           </a>
         </div>
       </section>
@@ -130,17 +129,15 @@ export default function Careers() {
         ) : (
           <div className="space-y-8">
             <div>
-              <h2 className="text-2xl font-bold text-gray-900 mb-4">Why Work at NekSell?</h2>
+              <h2 className="text-2xl font-bold text-gray-900 mb-4">{t("careers_why_title")}</h2>
               <p className="text-gray-500 leading-relaxed">
-                We're building tools that give real economic power to entrepreneurs around the world. Every feature we ship reaches millions of people — that responsibility drives us to do our best work every day.
+                {t("careers_why_desc")}
               </p>
             </div>
             <div>
-              <h2 className="text-2xl font-bold text-gray-900 mb-4">Don't See a Match?</h2>
+              <h2 className="text-2xl font-bold text-gray-900 mb-4">{t("careers_no_match_title")}</h2>
               <p className="text-gray-500 leading-relaxed">
-                We're always looking for exceptional people. Send your CV to{" "}
-                <a href="mailto:careers@neksell.com" className="text-orange-500 hover:underline font-medium">careers@neksell.com</a>{" "}
-                with a note about what you'd love to work on.
+                {t("careers_no_match_desc")}
               </p>
             </div>
           </div>
@@ -151,9 +148,9 @@ export default function Careers() {
       <section id="open-roles" className="py-14 bg-gray-50">
         <div className="container mx-auto px-4 max-w-4xl">
           <div className="text-center mb-10">
-            <span className="text-xs font-semibold uppercase tracking-widest text-orange-500 mb-3 block">Current Openings</span>
-            <h2 className="text-3xl font-bold text-gray-800">Open positions</h2>
-            <p className="text-gray-400 mt-2 text-sm">All roles are fully remote unless stated otherwise.</p>
+            <span className="text-xs font-semibold uppercase tracking-widest text-orange-500 mb-3 block">{t("careers_openings_eyebrow")}</span>
+            <h2 className="text-3xl font-bold text-gray-800">{t("careers_openings_h2")}</h2>
+            <p className="text-gray-400 mt-2 text-sm">{t("careers_all_remote")}</p>
           </div>
 
           <div className="space-y-3">
@@ -179,7 +176,7 @@ export default function Careers() {
                   href={`mailto:careers@neksell.com?subject=Application: ${encodeURIComponent(role.title)}`}
                   className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-orange-50 text-orange-600 hover:bg-orange-100 text-sm font-medium transition-colors shrink-0"
                 >
-                  Apply <ArrowRight className="w-3.5 h-3.5" />
+                  {t("careers_apply")} <ArrowRight className="w-3.5 h-3.5" />
                 </a>
               </div>
             ))}
@@ -189,22 +186,22 @@ export default function Careers() {
 
       {/* ── CTA ── */}
       <section className="mx-4 my-14 rounded-2xl bg-gradient-to-r from-orange-500 via-pink-600 to-purple-700 text-white px-8 py-12 text-center">
-        <h3 className="text-2xl md:text-3xl font-extrabold mb-3">Ready to make an impact?</h3>
+        <h3 className="text-2xl md:text-3xl font-extrabold mb-3">{t("careers_cta_h3")}</h3>
         <p className="text-gray-200 text-sm mb-8 max-w-md mx-auto">
-          No lengthy application process. Just a conversation with our team about what you can build together.
+          {t("careers_cta_desc")}
         </p>
         <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
           <a
             href="mailto:careers@neksell.com"
             className="inline-flex items-center gap-2 h-12 px-8 rounded-full bg-white text-orange-600 hover:bg-orange-50 font-semibold text-sm transition-colors"
           >
-            Email careers@neksell.com <ArrowRight className="w-4 h-4" />
+            {t("careers_cta_email")} <ArrowRight className="w-4 h-4" />
           </a>
           <Link
             href="/about"
             className="inline-flex items-center gap-2 h-12 px-8 rounded-full border border-white/30 hover:bg-white/10 text-white font-semibold text-sm transition-colors"
           >
-            Learn about us
+            {t("careers_cta_learn")}
           </Link>
         </div>
       </section>

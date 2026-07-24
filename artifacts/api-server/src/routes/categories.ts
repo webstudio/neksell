@@ -5,20 +5,26 @@ import { requireAuth, requireRole } from "../middlewares/auth";
 
 const router = Router();
 
-function mapCategory(c: typeof categoriesTable.$inferSelect, productCount = 0) {
+type TranslationMap = Record<string, Record<string, string>>;
+
+function mapCategory(c: typeof categoriesTable.$inferSelect, productCount = 0, lang?: string) {
+  const translations = c.translations as TranslationMap | null | undefined;
+  const t = lang && lang !== "en" && translations ? translations[lang] : undefined;
   return {
     id: c.id,
-    name: c.name,
+    name: (t?.name || c.name),
     slug: c.slug,
-    description: c.description,
+    description: (t?.description || c.description),
     image_url: c.imageUrl,
     parent_id: c.parentId,
     sort_order: 0,
     product_count: productCount,
+    translations: c.translations ?? {},
   };
 }
 
-router.get("/categories", async (_req, res): Promise<void> => {
+router.get("/categories", async (req, res): Promise<void> => {
+  const lang = typeof req.query.lang === "string" ? req.query.lang : undefined;
   const cats = await db.select().from(categoriesTable);
   const counts = await db
     .select({ categoryId: productsTable.categoryId, count: sql<number>`count(*)::int` })
@@ -27,7 +33,7 @@ router.get("/categories", async (_req, res): Promise<void> => {
     .groupBy(productsTable.categoryId);
 
   const countMap = new Map(counts.map((c) => [c.categoryId, c.count]));
-  res.json(cats.map((c) => mapCategory(c, countMap.get(c.id) ?? 0)));
+  res.json(cats.map((c) => mapCategory(c, countMap.get(c.id) ?? 0, lang)));
 });
 
 router.post("/categories", requireAuth, requireRole("admin"), async (req, res): Promise<void> => {
@@ -56,6 +62,22 @@ router.delete("/categories/:id", requireAuth, requireRole("admin"), async (req, 
   const [cat] = await db.delete(categoriesTable).where(eq(categoriesTable.id, id)).returning();
   if (!cat) { res.status(404).json({ error: "Category not found" }); return; }
   res.json({ message: "Category deleted" });
+});
+
+/* ── Admin: save translations for a category ── */
+router.patch("/admin/categories/:id/translations", requireAuth, requireRole("admin"), async (req, res): Promise<void> => {
+  const id = parseInt(Array.isArray(req.params.id) ? req.params.id[0] : req.params.id, 10);
+  const { lang, name, description } = req.body as { lang: string; name?: string; description?: string };
+  if (!lang) { res.status(400).json({ error: "lang required" }); return; }
+
+  const [existing] = await db.select().from(categoriesTable).where(eq(categoriesTable.id, id));
+  if (!existing) { res.status(404).json({ error: "Category not found" }); return; }
+
+  const translations: Record<string, Record<string, string>> = (existing.translations as Record<string, Record<string, string>> | null) ?? {};
+  translations[lang] = { ...(translations[lang] ?? {}), ...(name !== undefined ? { name } : {}), ...(description !== undefined ? { description } : {}) };
+
+  await db.update(categoriesTable).set({ translations }).where(eq(categoriesTable.id, id));
+  res.json({ ok: true });
 });
 
 export default router;
