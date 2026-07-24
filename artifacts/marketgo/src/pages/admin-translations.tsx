@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
-import { Search, Save, Globe, Loader2, ChevronRight, X } from "lucide-react";
+import { Search, Save, Globe, Loader2, ChevronRight, X, Wand2 } from "lucide-react";
 import { T } from "@/lib/i18n-data";
 
 const BASE = import.meta.env.BASE_URL.replace(/\/$/, "");
@@ -19,6 +19,25 @@ const LANGS = [
 
 type LangCode = "ar" | "id" | "zh" | "ur";
 
+/* ─── Shared: call the backend translate endpoint ─────────────── */
+async function callTranslate(
+  texts: string[],
+  targetLang: LangCode,
+): Promise<string[]> {
+  const token = localStorage.getItem("token");
+  const r = await fetch(`${BASE}/api/admin/translate`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+    body: JSON.stringify({ texts, targetLang }),
+  });
+  if (!r.ok) {
+    const body = await r.json().catch(() => ({}));
+    throw new Error(body.error ?? `HTTP ${r.status}`);
+  }
+  const data = await r.json();
+  return data.translations as string[];
+}
+
 /* ─── UI Strings Tab ──────────────────────────────────────────── */
 function UiStringsTab() {
   const { toast } = useToast();
@@ -27,6 +46,8 @@ function UiStringsTab() {
   // Local edits: { "ar:key": "value" }
   const [edits, setEdits] = useState<Record<string, string>>({});
   const [saving, setSaving] = useState(false);
+  // Per-language auto-translate loading state
+  const [translating, setTranslating] = useState<LangCode | null>(null);
 
   // Load existing DB overrides
   const { data: dbOverrides = {} } = useQuery<Record<string, Record<string, string>>>({
@@ -93,6 +114,56 @@ function UiStringsTab() {
     }
   }
 
+  /**
+   * Auto-translate all keys that have no existing translation for the given language.
+   * "No existing translation" = empty in edits, DB overrides, AND built-in T[lang].
+   */
+  async function handleAutoTranslate(lang: LangCode) {
+    // Collect keys that need translation (across all keys, not just filtered view)
+    const missingKeys = allKeys.filter((key) => {
+      const editKey = `${lang}:${key}`;
+      if (edits[editKey] !== undefined && edits[editKey].trim() !== "") return false;
+      if (dbOverrides[lang]?.[key]) return false;
+      if (T[lang]?.[key]) return false;
+      return true;
+    });
+
+    if (missingKeys.length === 0) {
+      toast({ title: `All ${lang.toUpperCase()} translations already present` });
+      return;
+    }
+
+    setTranslating(lang);
+    try {
+      const englishTexts = missingKeys.map((k) => T.en[k] ?? k);
+      const translated = await callTranslate(englishTexts, lang);
+
+      const newEdits: Record<string, string> = {};
+      missingKeys.forEach((key, i) => {
+        if (translated[i]?.trim()) {
+          newEdits[`${lang}:${key}`] = translated[i];
+        }
+      });
+      setEdits((prev) => ({ ...prev, ...newEdits }));
+
+      toast({
+        title: `Auto-translated ${Object.keys(newEdits).length} ${lang.toUpperCase()} strings`,
+        description: "Review and click Save All Changes to persist.",
+      });
+    } catch (err: any) {
+      const isNoKey = err.message?.includes("DEEPL_API_KEY") || err.message?.includes("NO_API_KEY");
+      toast({
+        title: isNoKey ? "Translation API not configured" : "Auto-translate failed",
+        description: isNoKey
+          ? "Add DEEPL_API_KEY to environment secrets to enable auto-translation."
+          : err.message,
+        variant: "destructive",
+      });
+    } finally {
+      setTranslating(null);
+    }
+  }
+
   const changedCount = Object.keys(edits).length;
 
   return (
@@ -127,7 +198,20 @@ function UiStringsTab() {
           <div className="px-3 py-2">Key</div>
           <div className="px-3 py-2">English</div>
           {LANGS.map((l) => (
-            <div key={l.code} className="px-3 py-2">{l.label.split(" ")[0]}</div>
+            <div key={l.code} className="px-3 py-2 flex items-center justify-between gap-1">
+              <span>{l.label.split(" ")[0]}</span>
+              <button
+                onClick={() => handleAutoTranslate(l.code)}
+                disabled={translating !== null}
+                title={`Auto-translate all missing ${l.label} strings`}
+                className="flex items-center gap-1 text-[10px] font-normal normal-case text-orange-500 hover:text-orange-700 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+              >
+                {translating === l.code
+                  ? <Loader2 className="w-3 h-3 animate-spin" />
+                  : <Wand2 className="w-3 h-3" />}
+                {translating === l.code ? "…" : "Auto"}
+              </button>
+            </div>
           ))}
         </div>
 
@@ -172,6 +256,7 @@ function ProductsContentTab() {
     ur: { name: "", description: "" },
   });
   const [saving, setSaving] = useState<LangCode | null>(null);
+  const [translating, setTranslating] = useState<LangCode | null>(null);
 
   const { data: products = [] } = useQuery<any[]>({
     queryKey: ["admin-all-products"],
@@ -227,6 +312,45 @@ function ProductsContentTab() {
     }
   }
 
+  async function handleAutoTranslate(lang: LangCode) {
+    if (!productDetail) return;
+    const englishName = productDetail.name ?? productDetail.title ?? "";
+    const englishDesc = productDetail.description ?? "";
+
+    // Only translate fields that are currently empty
+    const textsToTranslate: string[] = [];
+    const fields: string[] = [];
+    if (!langForms[lang].name && englishName) { textsToTranslate.push(englishName); fields.push("name"); }
+    if (!langForms[lang].description && englishDesc) { textsToTranslate.push(englishDesc); fields.push("description"); }
+
+    if (textsToTranslate.length === 0) {
+      toast({ title: "All fields already filled" });
+      return;
+    }
+
+    setTranslating(lang);
+    try {
+      const translated = await callTranslate(textsToTranslate, lang);
+      const updates: Partial<{ name: string; description: string }> = {};
+      fields.forEach((field, i) => {
+        if (translated[i]?.trim()) updates[field as "name" | "description"] = translated[i];
+      });
+      setLangForms((f) => ({ ...f, [lang]: { ...f[lang], ...updates } }));
+      toast({ title: `Auto-translated ${lang.toUpperCase()} fields`, description: "Review and click Save." });
+    } catch (err: any) {
+      const isNoKey = err.message?.includes("DEEPL_API_KEY") || err.message?.includes("not configured");
+      toast({
+        title: isNoKey ? "Translation API not configured" : "Auto-translate failed",
+        description: isNoKey
+          ? "Add DEEPL_API_KEY to environment secrets to enable auto-translation."
+          : err.message,
+        variant: "destructive",
+      });
+    } finally {
+      setTranslating(null);
+    }
+  }
+
   return (
     <div className="flex gap-4 min-h-[500px]">
       {/* List */}
@@ -253,10 +377,24 @@ function ProductsContentTab() {
               <div key={l.code} className="border border-gray-200 rounded-xl p-4 space-y-3">
                 <div className="flex items-center justify-between">
                   <p className="font-semibold text-sm text-gray-700">{l.label}</p>
-                  <Button size="sm" onClick={() => handleSave(l.code)} disabled={saving === l.code}
-                    className="bg-orange-500 hover:bg-orange-600 gap-1.5 h-7 text-xs">
-                    {saving === l.code ? <Loader2 className="w-3 h-3 animate-spin" /> : <Save className="w-3 h-3" />} Save
-                  </Button>
+                  <div className="flex items-center gap-2">
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => handleAutoTranslate(l.code)}
+                      disabled={translating !== null || saving !== null || !productDetail}
+                      className="gap-1.5 h-7 text-xs text-orange-600 border-orange-200 hover:bg-orange-50"
+                    >
+                      {translating === l.code
+                        ? <Loader2 className="w-3 h-3 animate-spin" />
+                        : <Wand2 className="w-3 h-3" />}
+                      Auto-translate
+                    </Button>
+                    <Button size="sm" onClick={() => handleSave(l.code)} disabled={saving === l.code}
+                      className="bg-orange-500 hover:bg-orange-600 gap-1.5 h-7 text-xs">
+                      {saving === l.code ? <Loader2 className="w-3 h-3 animate-spin" /> : <Save className="w-3 h-3" />} Save
+                    </Button>
+                  </div>
                 </div>
                 <div>
                   <label className="text-xs font-medium text-gray-600 block mb-1">Name</label>
@@ -295,6 +433,7 @@ function CategoriesContentTab() {
     ur: { name: "", description: "" },
   });
   const [saving, setSaving] = useState<LangCode | null>(null);
+  const [translating, setTranslating] = useState<LangCode | null>(null);
 
   const { data: categories = [] } = useQuery<any[]>({
     queryKey: ["admin-categories-trans"],
@@ -339,6 +478,44 @@ function CategoriesContentTab() {
     }
   }
 
+  async function handleAutoTranslate(lang: LangCode) {
+    if (!selected) return;
+    const englishName = (selected as any).name ?? "";
+    const englishDesc = (selected as any).description ?? "";
+
+    const textsToTranslate: string[] = [];
+    const fields: string[] = [];
+    if (!langForms[lang].name && englishName) { textsToTranslate.push(englishName); fields.push("name"); }
+    if (!langForms[lang].description && englishDesc) { textsToTranslate.push(englishDesc); fields.push("description"); }
+
+    if (textsToTranslate.length === 0) {
+      toast({ title: "All fields already filled" });
+      return;
+    }
+
+    setTranslating(lang);
+    try {
+      const translated = await callTranslate(textsToTranslate, lang);
+      const updates: Partial<{ name: string; description: string }> = {};
+      fields.forEach((field, i) => {
+        if (translated[i]?.trim()) updates[field as "name" | "description"] = translated[i];
+      });
+      setLangForms((f) => ({ ...f, [lang]: { ...f[lang], ...updates } }));
+      toast({ title: `Auto-translated ${lang.toUpperCase()} fields`, description: "Review and click Save." });
+    } catch (err: any) {
+      const isNoKey = err.message?.includes("DEEPL_API_KEY") || err.message?.includes("not configured");
+      toast({
+        title: isNoKey ? "Translation API not configured" : "Auto-translate failed",
+        description: isNoKey
+          ? "Add DEEPL_API_KEY to environment secrets to enable auto-translation."
+          : err.message,
+        variant: "destructive",
+      });
+    } finally {
+      setTranslating(null);
+    }
+  }
+
   return (
     <div className="flex gap-4 min-h-[500px]">
       <div className="w-64 shrink-0 border border-gray-200 rounded-xl overflow-hidden">
@@ -363,10 +540,24 @@ function CategoriesContentTab() {
               <div key={l.code} className="border border-gray-200 rounded-xl p-4 space-y-3">
                 <div className="flex items-center justify-between">
                   <p className="font-semibold text-sm text-gray-700">{l.label}</p>
-                  <Button size="sm" onClick={() => handleSave(l.code)} disabled={saving === l.code}
-                    className="bg-orange-500 hover:bg-orange-600 gap-1.5 h-7 text-xs">
-                    {saving === l.code ? <Loader2 className="w-3 h-3 animate-spin" /> : <Save className="w-3 h-3" />} Save
-                  </Button>
+                  <div className="flex items-center gap-2">
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => handleAutoTranslate(l.code)}
+                      disabled={translating !== null || saving !== null}
+                      className="gap-1.5 h-7 text-xs text-orange-600 border-orange-200 hover:bg-orange-50"
+                    >
+                      {translating === l.code
+                        ? <Loader2 className="w-3 h-3 animate-spin" />
+                        : <Wand2 className="w-3 h-3" />}
+                      Auto-translate
+                    </Button>
+                    <Button size="sm" onClick={() => handleSave(l.code)} disabled={saving === l.code}
+                      className="bg-orange-500 hover:bg-orange-600 gap-1.5 h-7 text-xs">
+                      {saving === l.code ? <Loader2 className="w-3 h-3 animate-spin" /> : <Save className="w-3 h-3" />} Save
+                    </Button>
+                  </div>
                 </div>
                 <div>
                   <label className="text-xs font-medium text-gray-600 block mb-1">Name</label>
@@ -405,6 +596,7 @@ function BlogContentTab() {
     ur: { title: "", excerpt: "", content: "" },
   });
   const [saving, setSaving] = useState<LangCode | null>(null);
+  const [translating, setTranslating] = useState<LangCode | null>(null);
 
   const { data } = useQuery<{ posts: any[] }>({
     queryKey: ["admin-blog-trans"],
@@ -451,6 +643,46 @@ function BlogContentTab() {
     }
   }
 
+  async function handleAutoTranslate(lang: LangCode) {
+    if (!selected) return;
+    const englishTitle = (selected as any).title ?? "";
+    const englishExcerpt = (selected as any).excerpt ?? "";
+    const englishContent = (selected as any).content ?? "";
+
+    const textsToTranslate: string[] = [];
+    const fields: string[] = [];
+    if (!langForms[lang].title && englishTitle) { textsToTranslate.push(englishTitle); fields.push("title"); }
+    if (!langForms[lang].excerpt && englishExcerpt) { textsToTranslate.push(englishExcerpt); fields.push("excerpt"); }
+    if (!langForms[lang].content && englishContent) { textsToTranslate.push(englishContent); fields.push("content"); }
+
+    if (textsToTranslate.length === 0) {
+      toast({ title: "All fields already filled" });
+      return;
+    }
+
+    setTranslating(lang);
+    try {
+      const translated = await callTranslate(textsToTranslate, lang);
+      const updates: Partial<{ title: string; excerpt: string; content: string }> = {};
+      fields.forEach((field, i) => {
+        if (translated[i]?.trim()) updates[field as "title" | "excerpt" | "content"] = translated[i];
+      });
+      setLangForms((f) => ({ ...f, [lang]: { ...f[lang], ...updates } }));
+      toast({ title: `Auto-translated ${lang.toUpperCase()} fields`, description: "Review and click Save." });
+    } catch (err: any) {
+      const isNoKey = err.message?.includes("DEEPL_API_KEY") || err.message?.includes("not configured");
+      toast({
+        title: isNoKey ? "Translation API not configured" : "Auto-translate failed",
+        description: isNoKey
+          ? "Add DEEPL_API_KEY to environment secrets to enable auto-translation."
+          : err.message,
+        variant: "destructive",
+      });
+    } finally {
+      setTranslating(null);
+    }
+  }
+
   return (
     <div className="flex gap-4 min-h-[500px]">
       <div className="w-64 shrink-0 border border-gray-200 rounded-xl overflow-hidden">
@@ -475,10 +707,24 @@ function BlogContentTab() {
               <div key={l.code} className="border border-gray-200 rounded-xl p-4 space-y-3">
                 <div className="flex items-center justify-between">
                   <p className="font-semibold text-sm text-gray-700">{l.label}</p>
-                  <Button size="sm" onClick={() => handleSave(l.code)} disabled={saving === l.code}
-                    className="bg-orange-500 hover:bg-orange-600 gap-1.5 h-7 text-xs">
-                    {saving === l.code ? <Loader2 className="w-3 h-3 animate-spin" /> : <Save className="w-3 h-3" />} Save
-                  </Button>
+                  <div className="flex items-center gap-2">
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => handleAutoTranslate(l.code)}
+                      disabled={translating !== null || saving !== null}
+                      className="gap-1.5 h-7 text-xs text-orange-600 border-orange-200 hover:bg-orange-50"
+                    >
+                      {translating === l.code
+                        ? <Loader2 className="w-3 h-3 animate-spin" />
+                        : <Wand2 className="w-3 h-3" />}
+                      Auto-translate
+                    </Button>
+                    <Button size="sm" onClick={() => handleSave(l.code)} disabled={saving === l.code}
+                      className="bg-orange-500 hover:bg-orange-600 gap-1.5 h-7 text-xs">
+                      {saving === l.code ? <Loader2 className="w-3 h-3 animate-spin" /> : <Save className="w-3 h-3" />} Save
+                    </Button>
+                  </div>
                 </div>
                 <div>
                   <label className="text-xs font-medium text-gray-600 block mb-1">Title</label>

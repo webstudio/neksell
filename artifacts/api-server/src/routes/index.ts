@@ -34,6 +34,7 @@ import b2bRouter from "./b2b";
 import newsletterRouter from "./newsletter";
 import returnsRouter from "./returns";
 import uiTranslationsRouter from "./ui-translations";
+import translateRouter from "./translate";
 
 const router: IRouter = Router();
 
@@ -72,5 +73,6 @@ router.use(b2bRouter);
 router.use(newsletterRouter);
 router.use(returnsRouter);
 router.use(uiTranslationsRouter);
+router.use(translateRouter);
 
 export default router;
